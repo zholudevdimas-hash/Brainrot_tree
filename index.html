@@ -1,422 +1,1472 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Brainrot Caser</title>
-    <script src="https://telegram.org"></script>
-    <style>
-        :root {
-            --bg: #0f0e17;
-            --card: #1a1829;
-            --card-border: #2e2b45;
-            --text: #fffffe;
-            --muted: #94a1b2;
-            --accent: #7f5af0;
-            --green: #2cb67d;
-            --gold: #ff8906;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 85px; overflow-x: hidden; }
-        .header { position: sticky; top: 0; z-index: 20; background: rgba(15, 14, 23, 0.95); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); }
-        .user-info { font-weight: 700; font-size: 15px; color: var(--muted); }
-        .stat-badge { background: var(--card); border: 1px solid var(--card-border); padding: 6px 12px; border-radius: 12px; font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 6px; }
-        .stat-income { color: var(--green); font-size: 12px; }
-        .container { padding: 16px; max-width: 500px; margin: 0 auto; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-        h2 { font-size: 19px; margin-bottom: 14px; }
-        .clicker-bar { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
-        .case-card { background: linear-gradient(145deg, #1e1c30, #151422); border: 1px solid var(--card-border); border-radius: 18px; padding: 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-        .case-icon { font-size: 40px; width: 62px; height: 62px; background: rgba(255,255,255,0.05); border-radius: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .case-info { flex: 1; }
-        .case-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
-        .case-desc { font-size: 12px; color: var(--muted); line-height: 1.3; }
-        .btn { background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 11px 15px; font-weight: 800; font-size: 14px; cursor: pointer; white-space: nowrap; }
-        .btn:active { transform: scale(0.95); }
-        .btn:disabled { background: #2e2b45; color: var(--muted); cursor: not-allowed; }
-        .btn-green { background: var(--green); }
-        .btn-gold { background: var(--gold); color: #0f0e17; }
-        .btn-sm { padding: 8px 10px; font-size: 12px; border-radius: 9px; width: 100%; }
-        .modal { position: fixed; inset: 0; background: rgba(10, 9, 18, 0.94); z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
-        .modal.open { display: flex; }
-        .roulette-box { width: 100%; max-width: 320px; height: 160px; background: var(--card); border: 2px solid var(--accent); border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 20px 0; }
-        .drop-emoji { font-size: 62px; }
-        .drop-name { font-size: 18px; font-weight: 800; margin-top: 8px; }
-        .drop-rarity { font-size: 12px; font-weight: 700; text-transform: uppercase; margin-top: 4px; }
-        .inv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-        .item-card { background: var(--card); border: 1.5px solid var(--card-border); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
-        .item-count { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6); padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: 800; }
-        .item-lvl { position: absolute; top: 8px; left: 8px; background: var(--accent); padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: 800; }
-        .item-emoji { font-size: 42px; margin: 18px 0 6px; }
-        .item-name { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
-        .item-income { font-size: 12px; color: var(--green); font-weight: 700; margin-bottom: 10px; }
-        .item-actions { width: 100%; display: flex; flex-direction: column; gap: 6px; }
-        .empty-text { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 30px 10px; font-size: 14px; }
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #161524; border-top: 1px solid var(--card-border); display: flex; justify-content: space-around; padding: 10px 0 18px; z-index: 30; }
-        .nav-item { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; width: 50%; }
-        .nav-item.active { color: var(--accent); }
-        .nav-icon { font-size: 22px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Brainrot Lab</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+  --bg: #070d1a;
+  --bg2: #0b1424;
+  --card: #0f1c33;
+  --card2: #13233f;
+  --border: #1d3152;
+  --text: #eaf4ff;
+  --muted: #7f95b3;
+  --cyan: #5ad1ff;
+  --cyan2: #2a9fd6;
+  --green: #34d399;
+  --red: #f0506e;
+  --gold: #ffb020;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: radial-gradient(1200px 600px at 50% -10%, #10264a 0%, var(--bg) 60%); background-attachment: fixed; color: var(--text); min-height: 100vh; padding-bottom: 92px; overflow-x: hidden; }
+input { font-family: inherit; user-select: text; -webkit-user-select: text; }
+
+.header { position: sticky; top: 0; z-index: 20; background: rgba(7, 13, 26, 0.92); backdrop-filter: blur(8px); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+.user-info { font-weight: 800; font-size: 15px; color: var(--cyan); max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stat-badge { background: var(--card); border: 1px solid var(--border); padding: 6px 14px; border-radius: 12px; font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+.container { padding: 14px; max-width: 520px; margin: 0 auto; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+h2 { font-size: 18px; margin: 4px 0 12px; }
+h3 { font-size: 13px; margin: 18px 0 10px; color: var(--cyan); letter-spacing: 1px; text-transform: uppercase; border-left: 3px solid var(--cyan); padding-left: 8px; }
+.sub { font-size: 12px; color: var(--muted); margin: -6px 0 12px; line-height: 1.4; }
+
+.bar { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.bar.daily { border-color: #4a3a1a; background: linear-gradient(145deg, #241d10, var(--card)); }
+.bar-title { font-weight: 800; font-size: 14px; }
+.bar-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* avatars */
+.av { position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; color: #fff; }
+.av-emoji { line-height: 1; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.av-mono { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; font-weight: 900; letter-spacing: .5px; color: rgba(255,255,255,.78); text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+.av-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.av.has-img .av-emoji, .av.has-img .av-mono { display: none; }
+
+.case-box { margin-bottom: 12px; }
+.case-card { background: linear-gradient(145deg, var(--card2), var(--card)); border: 1px solid var(--border); border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
+.case-icon { font-size: 36px; width: 58px; height: 58px; background: rgba(90,209,255,0.08); border-radius: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.case-info { flex: 1; min-width: 0; }
+.case-title { font-size: 16px; font-weight: 800; margin-bottom: 2px; }
+.case-range { font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+.case-toggle { background: none; border: none; color: var(--cyan); font-size: 12px; font-weight: 800; cursor: pointer; padding: 0; }
+.case-preview { display: none; background: var(--bg2); border: 1px solid var(--border); border-top: none; border-radius: 0 0 16px 16px; padding: 10px; margin-top: -8px; padding-top: 18px; }
+.case-preview.open { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+.btn { background: var(--cyan2); color: #fff; border: none; border-radius: 12px; padding: 11px 15px; font-weight: 800; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.btn:active { transform: scale(0.96); }
+.btn:disabled { background: #1b2a45; color: var(--muted); cursor: not-allowed; }
+.btn.poor { opacity: 0.45; }
+.btn-main { background: linear-gradient(180deg, #6fd8ff, var(--cyan2)); color: #04121f; width: 100%; padding: 14px; font-size: 15px; }
+.btn-main:disabled { background: #1b2a45; color: var(--muted); }
+.btn-green { background: var(--green); color: #04150f; }
+.btn-gold { background: var(--gold); color: #1a1004; }
+.btn-red { background: var(--red); }
+.btn-sm { padding: 8px 10px; font-size: 12px; border-radius: 9px; width: 100%; }
+
+/* upgrader */
+.wheel { position: relative; width: 250px; height: 250px; margin: 6px auto 16px; }
+.wheel-ring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#5ad1ff 0deg 0deg, #1b2a45 0deg 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 22px), #000 calc(100% - 21px)); mask: radial-gradient(farthest-side, transparent calc(100% - 22px), #000 calc(100% - 21px)); box-shadow: 0 0 40px rgba(90,209,255,0.12); }
+.wheel-ticks { position: absolute; inset: 8px; border-radius: 50%; border: 2px dotted rgba(90,209,255,0.18); }
+.wheel-pointer { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.wheel-pointer::before { content: ''; position: absolute; top: -4px; left: 50%; margin-left: -9px; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 18px solid #fff; filter: drop-shadow(0 0 6px rgba(255,255,255,.8)); }
+.wheel-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.wheel-pct { font-size: 44px; font-weight: 900; }
+.wheel-pct.win { color: var(--green); } .wheel-pct.lose { color: var(--red); }
+.wheel-chance { font-size: 13px; color: var(--cyan); font-weight: 800; margin-top: 2px; min-height: 16px; }
+.wheel-sub { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; padding: 0 30px; }
+.slots { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.slots .arrow { color: var(--muted); font-size: 20px; }
+.slot { flex: 1; min-height: 132px; background: var(--card); border: 1.5px dashed var(--border); border-radius: 16px; padding: 22px 6px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; position: relative; }
+.slot.filled { border-style: solid; }
+.slot-label { position: absolute; top: 7px; left: 0; right: 0; font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 1px; }
+.slot-plus { width: 52px; height: 52px; border-radius: 14px; border: 2px dashed var(--border); display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--muted); }
+.slot-name { font-size: 12px; font-weight: 800; margin-top: 6px; line-height: 1.15; }
+.slot-price { font-size: 12px; color: var(--cyan); font-weight: 800; margin-top: 2px; }
+.slot-hint { font-size: 11px; color: var(--muted); margin-top: 6px; font-weight: 700; }
+.coins-row { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+.coins-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; font-weight: 800; }
+.coins-top input[type=number] { flex: 1; min-width: 0; background: var(--bg2); border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; color: var(--text); font-size: 14px; font-weight: 700; }
+.coins-max { font-size: 11px; color: var(--muted); white-space: nowrap; }
+input[type=range] { width: 100%; accent-color: var(--cyan); }
+.presets { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0 14px; }
+.preset { background: var(--card); border: 1px solid var(--border); color: var(--muted); border-radius: 10px; padding: 9px 0; font-size: 12px; font-weight: 800; cursor: pointer; }
+.preset.active { background: rgba(90,209,255,0.15); border-color: var(--cyan); color: var(--cyan); }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.seg button { background: var(--card); border: 1px solid var(--border); color: var(--muted); border-radius: 10px; padding: 10px; font-weight: 800; font-size: 13px; cursor: pointer; }
+.seg button.active { background: rgba(90,209,255,0.15); border-color: var(--cyan); color: var(--cyan); }
+.tools { display: flex; gap: 8px; margin-bottom: 10px; }
+.tools input, .tools select { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px; font-size: 13px; }
+.tools input { flex: 1; min-width: 0; }
+
+.pick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pick-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; cursor: pointer; }
+.pick-card.selected { background: rgba(90,209,255,0.12); box-shadow: 0 0 0 1px var(--cyan); }
+.pick-card.static { cursor: default; }
+.pick-name { font-size: 10.5px; font-weight: 800; line-height: 1.15; min-height: 24px; display: flex; align-items: center; margin-top: 5px; }
+.pick-price { font-size: 11px; color: var(--cyan); font-weight: 800; margin-top: 2px; }
+.chip { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.65); padding: 1px 6px; border-radius: 7px; font-size: 10px; font-weight: 800; z-index: 2; }
+.chip.left { right: auto; left: 4px; color: var(--green); }
+
+/* inventory */
+.inv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.item-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
+.item-card.locked { opacity: 0.45; }
+.item-count { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6); padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: 800; z-index: 2; }
+.item-name { font-size: 13px; font-weight: 800; margin: 8px 0 2px; min-height: 30px; display: flex; align-items: center; justify-content: center; line-height: 1.15; }
+.item-rarity { font-size: 10px; font-weight: 800; text-transform: uppercase; margin-bottom: 4px; }
+.item-price { font-size: 13px; color: var(--cyan); font-weight: 800; margin-bottom: 10px; }
+.item-actions { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.empty-text { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 30px 10px; font-size: 14px; }
+
+.shop-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; }
+.shop-icon { font-size: 28px; width: 48px; height: 48px; background: rgba(90,209,255,0.08); border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.shop-info { flex: 1; min-width: 0; }
+.shop-title { font-weight: 800; font-size: 14px; }
+.shop-desc { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+.shop-lvl { font-size: 11px; color: var(--cyan); font-weight: 800; margin-top: 3px; }
+.stats-box { background: var(--card); border: 1px dashed var(--border); border-radius: 14px; padding: 12px 14px; font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 12px; }
+
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0a1322; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 8px 18px; gap: 6px; z-index: 30; }
+.nav-item { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1; padding: 6px 0; border-radius: 12px; }
+.nav-item.active { color: var(--cyan); background: rgba(90,209,255,0.12); }
+.nav-icon { font-size: 21px; }
+
+/* case modal */
+.modal { position: fixed; inset: 0; background: rgba(4, 8, 16, 0.95); z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; gap: 12px; }
+.modal.open { display: flex; }
+.strip-box { position: relative; width: 100%; max-width: 520px; height: 134px; overflow: hidden; background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+.strip-box::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); z-index: 2; }
+.strip-track { display: flex; height: 100%; will-change: transform; }
+.tile { flex: 0 0 96px; height: 100%; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 1px solid #0b1424; border-bottom: 4px solid var(--muted); background: linear-gradient(180deg, #13233f, #0f1c33); }
+.tile-name { font-size: 10px; font-weight: 800; margin-top: 4px; line-height: 1.1; max-width: 88px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.tile-price { font-size: 10px; color: var(--cyan); font-weight: 800; margin-top: 2px; }
+.case-result { width: 100%; max-width: 300px; background: var(--card); border: 2px solid var(--border); border-radius: 20px; padding: 16px; display: none; flex-direction: column; align-items: center; }
+.case-result.show { display: flex; }
+.modal-actions { display: flex; gap: 10px; }
+
+/* admin */
+.adm-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+.adm-card h4 { font-size: 14px; margin-bottom: 4px; }
+.adm-note { font-size: 12px; color: var(--muted); line-height: 1.4; margin-bottom: 10px; }
+.adm-in { width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; color: var(--text); font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.adm-row { display: flex; gap: 8px; }
+.adm-row .adm-in { flex: 1; min-width: 0; }
+.adm-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.adm-quick button { background: var(--bg2); border: 1px solid var(--border); color: var(--cyan); border-radius: 9px; padding: 8px 0; font-weight: 800; font-size: 12px; cursor: pointer; }
+.adm-status { font-size: 12px; font-weight: 700; margin-top: 8px; min-height: 16px; }
+.adm-status.ok { color: var(--green); } .adm-status.err { color: var(--red); }
+.toast-box { position: fixed; top: 64px; left: 0; right: 0; z-index: 300; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.toast { background: rgba(15, 28, 51, 0.97); border: 1px solid var(--cyan2); border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 700; max-width: 90%; box-shadow: 0 6px 24px rgba(0,0,0,.5); animation: toastIn .25s ease-out; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+.float-text { position: fixed; z-index: 200; pointer-events: none; font-weight: 900; font-size: 20px; color: var(--green); text-shadow: 0 2px 6px rgba(0,0,0,.6); animation: floatUp .8s ease-out forwards; }
+@keyframes floatUp { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-60px); } }
+</style>
 </head>
 <body>
-    <div class="header">
-        <div class="user-info" id="playerName">Игрок</div>
-        <div class="stat-badge">
-            <span>🪙</span>
-            <span id="coins">150</span>
-            <span class="stat-income" id="incomePerSec">+0/с</span>
-        </div>
+<div class="header">
+  <div class="user-info" id="playerName">Игрок</div>
+  <div class="stat-badge"><span>🪙</span><span id="coins">100</span></div>
+</div>
+
+<div class="container">
+  <!-- КЕЙСЫ -->
+  <div id="tab-cases" class="tab-content active">
+    <div class="bar daily">
+      <div>
+        <div class="bar-title">🎁 Ежедневный бонус</div>
+        <div class="bar-sub" id="dailyInfo"></div>
+      </div>
+      <button type="button" class="btn btn-gold" id="dailyBtn">Забрать</button>
+    </div>
+    <div class="bar">
+      <div>
+        <div class="bar-title">Бесплатный тап</div>
+        <div class="bar-sub" id="tapInfo"></div>
+      </div>
+      <button type="button" class="btn btn-green" id="tapBtn">+1 🪙</button>
+    </div>
+    <div id="casesList"></div>
+  </div>
+
+  <!-- АПГРЕЙДЕР -->
+  <div id="tab-upgrader" class="tab-content">
+    <div class="wheel">
+      <div class="wheel-ring" id="wheelRing"></div>
+      <div class="wheel-ticks"></div>
+      <div class="wheel-pointer" id="wheelPointer"></div>
+      <div class="wheel-center">
+        <div class="wheel-pct" id="wheelPct">—</div>
+        <div class="wheel-chance" id="wheelChance"></div>
+        <div class="wheel-sub" id="wheelSub">шанс успеха</div>
+      </div>
     </div>
 
-    <div class="container">
-        <div id="tab-cases" class="tab-content active">
-            <div class="clicker-bar">
-                <div>
-                    <div style="font-weight: 800; font-size: 14px;">Быстрый фарм</div>
-                    <div style="font-size: 12px; color: var(--muted);">Тапай, если не хватает на кейс</div>
-                </div>
-                <button type="button" class="btn btn-green" id="tapBtn">+5 🪙</button>
-            </div>
-
-            <h2>Доступные кейсы</h2>
-
-            <div class="case-card">
-                <div class="case-icon">📦</div>
-                <div class="case-info">
-                    <div class="case-title">Бомж-кейс</div>
-                    <div class="case-desc">Бесплатный кейс каждые 10 сек. Базовые брейнроты.</div>
-                </div>
-                <button type="button" class="btn" id="freeCaseBtn">Бесплатно</button>
-            </div>
-
-            <div class="case-card">
-                <div class="case-icon">💼</div>
-                <div class="case-info">
-                    <div class="case-title">Мемный кейс</div>
-                    <div class="case-desc">Высокий шанс на Редких и Эпических персонажей.</div>
-                </div>
-                <button type="button" class="btn btn-gold" id="memeCaseBtn">150 🪙</button>
-            </div>
-
-            <div class="case-card">
-                <div class="case-icon">👑</div>
-                <div class="case-info">
-                    <div class="case-title">Сигма-кейс</div>
-                    <div class="case-desc">Только Эпики, Легенды и Мифический Скибиди!</div>
-                </div>
-                <button type="button" class="btn btn-gold" id="sigmaCaseBtn">600 🪙</button>
-            </div>
-        </div>
-
-        <div id="tab-inventory" class="tab-content">
-            <h2>Твои брейнроты (3 шт = слияние)</h2>
-            <div class="inv-grid" id="inventoryGrid"></div>
-        </div>
+    <div class="slots">
+      <div class="slot" id="slotStake"></div>
+      <div class="arrow">›</div>
+      <div class="slot" id="slotTarget"></div>
     </div>
 
-    <div class="modal" id="openModal">
-        <div id="modalStatus" style="font-size: 18px; font-weight: 800;">Открываем...</div>
-        <div class="roulette-box" id="rouletteBox">
-            <div class="drop-emoji" id="dropEmoji">🎁</div>
-            <div class="drop-name" id="dropName">???</div>
-            <div class="drop-rarity" id="dropRarity"></div>
-        </div>
-        <button type="button" class="btn btn-green" id="claimBtn">Забрать в инвентарь</button>
+    <div class="coins-row">
+      <div class="coins-top">
+        <span>С баланса</span>
+        <input type="number" id="coinsNum" min="0" step="1" value="0" inputmode="numeric">
+        <span class="coins-max" id="coinsMax">Макс. 0</span>
+      </div>
+      <input type="range" id="coinsRange" min="0" max="0" step="1" value="0">
     </div>
 
-    <div class="bottom-nav">
-        <button type="button" class="nav-item active" id="navCases">
-            <span class="nav-icon">🎰</span>
-            <span>Кейсы</span>
-        </button>
-        <button type="button" class="nav-item" id="navInventory">
-            <span class="nav-icon">🎒</span>
-            <span>Инвентарь</span>
-        </button>
+    <button type="button" class="btn btn-main" id="upgradeBtn">Улучшить</button>
+
+    <div class="presets" id="presets">
+      <button type="button" class="preset" data-kind="pct" data-val="75">75%</button>
+      <button type="button" class="preset" data-kind="pct" data-val="50">50%</button>
+      <button type="button" class="preset" data-kind="pct" data-val="30">30%</button>
+      <button type="button" class="preset" data-kind="mult" data-val="2">2x</button>
+      <button type="button" class="preset" data-kind="mult" data-val="5">5x</button>
+      <button type="button" class="preset" data-kind="mult" data-val="10">10x</button>
     </div>
 
-    <script>
-        var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-        if (tg) {
-            tg.ready();
-            tg.expand();
-            if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
-                document.getElementById('playerName').innerText = tg.initDataUnsafe.user.first_name;
-            }
+    <div class="seg">
+      <button type="button" id="upSegMine" class="active">Мои</button>
+      <button type="button" id="upSegTargets">Цели</button>
+    </div>
+    <div class="tools">
+      <input type="text" id="upSearch" placeholder="Найти брейнрота" autocomplete="off">
+      <select id="upSort">
+        <option value="asc">Сначала дешевле</option>
+        <option value="desc">Сначала дороже</option>
+      </select>
+    </div>
+    <div class="pick-grid" id="upPickGrid"></div>
+  </div>
+
+  <!-- ИНВЕНТАРЬ -->
+  <div id="tab-inventory" class="tab-content">
+    <h2>Инвентарь</h2>
+    <div class="seg">
+      <button type="button" id="invSegMine" class="active">Мои</button>
+      <button type="button" id="invSegColl">Коллекция</button>
+    </div>
+    <div class="sub" id="invInfo"></div>
+    <div class="inv-grid" id="inventoryGrid"></div>
+  </div>
+
+  <!-- АДМИН-ПАНЕЛЬ -->
+  <div id="tab-admin" class="tab-content">
+    <h2>🛡️ Админ-панель</h2>
+    <div class="adm-card">
+      <h4>Выдать себе баланс</h4>
+      <div class="adm-note">Монеты сразу зачисляются на твой аккаунт.</div>
+      <input class="adm-in" id="admSelfAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="Сколько монет">
+      <div class="adm-quick" id="admSelfQuick">
+        <button type="button" data-v="100">+100</button>
+        <button type="button" data-v="1000">+1K</button>
+        <button type="button" data-v="10000">+10K</button>
+        <button type="button" data-v="1000000">+1M</button>
+      </div>
+      <button type="button" class="btn btn-gold btn-sm" id="admSelfBtn" style="padding:12px">Выдать себе</button>
+      <div class="adm-status" id="admSelfStatus"></div>
+    </div>
+    <div class="adm-card">
+      <h4>Выдать баланс игроку</h4>
+      <div class="adm-note">Введи юзернейм в Telegram. Монеты придут игроку при следующем открытии приложения.</div>
+      <div class="adm-row">
+        <input class="adm-in" id="admUser" type="text" placeholder="@username" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <input class="adm-in" id="admUserAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="Сколько монет">
+      <button type="button" class="btn btn-green btn-sm" id="admUserBtn" style="padding:12px">Выдать игроку</button>
+      <div class="adm-status" id="admUserStatus"></div>
+    </div>
+    <button type="button" class="btn btn-sm" id="admExitBtn" style="padding:12px">← Выйти из админки</button>
+  </div>
+
+  <!-- ПРОФИЛЬ -->
+  <div id="tab-profile" class="tab-content">
+    <h2>Профиль</h2>
+    <div class="stats-box" id="statsBox"></div>
+    <div id="shopList"></div>
+    <div class="adm-card" id="admLoginCard">
+      <h4>🛡️ Вход для администраторов</h4>
+      <div class="adm-note" id="admLoginNote">Введи код доступа.</div>
+      <input class="adm-in" id="admCode" type="password" placeholder="Код администратора" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button type="button" class="btn btn-main" id="admLoginBtn" style="padding:12px">Войти</button>
+      <div class="adm-status" id="admLoginStatus"></div>
+    </div>
+    <button type="button" class="btn btn-red btn-sm" id="resetBtn" style="margin-top:6px;padding:12px">Сбросить прогресс</button>
+  </div>
+</div>
+
+<!-- Окно открытия кейса -->
+<div class="modal" id="caseModal">
+  <div id="caseStatus" style="font-size: 18px; font-weight: 800;">Открываем...</div>
+  <div class="strip-box" id="stripBox"><div class="strip-track" id="stripTrack"></div></div>
+  <button type="button" class="btn" id="caseSkipBtn">Пропустить</button>
+  <div class="case-result" id="caseResult">
+    <div id="resAvatar"></div>
+    <div style="font-size:18px;font-weight:800;margin-top:10px" id="resName"></div>
+    <div style="font-size:12px;font-weight:800;text-transform:uppercase;margin-top:4px" id="resRarity"></div>
+    <div style="font-size:14px;color:var(--cyan);font-weight:800;margin-top:6px" id="resPrice"></div>
+  </div>
+  <div class="modal-actions" id="caseActions" style="display:none;">
+    <button type="button" class="btn btn-green" id="claimBtn">Забрать</button>
+    <button type="button" class="btn btn-red" id="sellNowBtn">Продать</button>
+  </div>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+
+<div class="bottom-nav">
+  <button type="button" class="nav-item active" id="navCases"><span class="nav-icon">🎰</span><span>Кейсы</span></button>
+  <button type="button" class="nav-item" id="navUpgrader"><span class="nav-icon">⬆️</span><span>Апгрейдер</span></button>
+  <button type="button" class="nav-item" id="navInventory"><span class="nav-icon">🎒</span><span>Инвентарь</span></button>
+  <button type="button" class="nav-item" id="navProfile"><span class="nav-icon">👤</span><span>Профиль</span></button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // ---------- Telegram ----------
+  var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+  if (tg) {
+    try {
+      tg.ready();
+      tg.expand();
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
+        $('playerName').textContent = tg.initDataUnsafe.user.first_name;
+      }
+    } catch (e) {}
+  }
+  function haptic(kind, style) {
+    try {
+      if (tg && tg.HapticFeedback) {
+        if (kind === 'impact') tg.HapticFeedback.impactOccurred(style || 'light');
+        else tg.HapticFeedback.notificationOccurred(style || 'success');
+      }
+    } catch (e) {}
+  }
+  function toast(msg) {
+    var box = $('toastBox');
+    var t = el('div', 'toast', msg);
+    box.appendChild(t);
+    while (box.children.length > 3) box.removeChild(box.firstChild);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2800);
+  }
+
+  // ============================================================
+  //                          ДАННЫЕ
+  // ============================================================
+  // Курс: 1 🪙 = 25 внутриигровой валюты Steal a Brainrot.
+  // Цены брейнротов взяты из игры (приблизительно) и пересчитаны по этому курсу,
+  // поэтому Noobini Pizzanini = 1 🪙, а Dragon Cannelloni = 8 млрд 🪙.
+  var COIN_RATE = 25;
+
+  // Папка со своими картинками-аватарками. Положи файлы <id>.png (например noobini-pizzanini.png)
+  // и укажи путь, например 'avatars/'. Если пусто или файла нет, показывается встроенный значок.
+  var AVATAR_DIR = '';
+
+  var RARITIES = [
+    { key: 'common',    name: 'Common',       color: '#9aa7b8' },
+    { key: 'rare',      name: 'Rare',         color: '#3da9fc' },
+    { key: 'epic',      name: 'Epic',         color: '#a855f7' },
+    { key: 'legendary', name: 'Legendary',    color: '#f59e0b' },
+    { key: 'mythic',    name: 'Mythic',       color: '#ef4444' },
+    { key: 'god',       name: 'Brainrot God', color: '#22d3ee' },
+    { key: 'secret',    name: 'Secret',       color: '#f472b6' }
+  ];
+
+  // [имя, иконка, редкость, цена в игре]
+  var RAW_ITEMS = [
+    ['Noobini Pizzanini', '🍕', 0, 25],
+    ['Lirili Larila', '🌵', 0, 250],
+    ['Tim Cheese', '🧀', 0, 500],
+    ['FluriFlura', '🌸', 0, 750],
+    ['Talpa Di Fero', '⛏️', 0, 1000],
+    ['Svinina Bombardino', '🐷', 0, 1200],
+    ['Pipi Kiwi', '🥝', 0, 1500],
+
+    ['Trippi Troppi', '🦐', 1, 2000],
+    ['Tung Tung Tung Sahur', '🪵', 1, 3000],
+    ['Gangster Footera', '🧦', 1, 4000],
+    ['Bandito Bobritto', '🦫', 1, 4500],
+    ['Boneca Ambalabu', '🐸', 1, 5000],
+    ['Cacto Hipopotamo', '🦛', 1, 6500],
+    ['Ta Ta Ta Ta Sahur', '🥁', 1, 7500],
+    ['Tric Trac Baraboom', '🎲', 1, 9000],
+
+    ['Cappuccino Assassino', '☕', 2, 10000],
+    ['Brr Brr Patapim', '🌳', 2, 15000],
+    ['Trulimero Trulicina', '🐟', 2, 20000],
+    ['Bambini Crostini', '🥖', 2, 22500],
+    ['Bananita Dolfinita', '🍌', 2, 25000],
+    ['Perochello Lemonchello', '🍋', 2, 27500],
+    ['Avocadini Guffo', '🥑', 2, 35000],
+    ['Ti Ti Ti Sahur', '🪘', 2, 37500],
+    ['Salamino Penguino', '🐧', 2, 40000],
+    ['Penguino Cocosino', '🥥', 2, 45000],
+
+    ['Burbaloni Loliloli', '🐚', 3, 35000],
+    ['Chimpanzini Bananini', '🐒', 3, 50000],
+    ['Ballerina Cappuccina', '🩰', 3, 100000],
+    ['Chef Crabracadabra', '🦀', 3, 150000],
+    ['Lionel Cactuseli', '🦁', 3, 175000],
+    ['Glorbo Fruttodrillo', '🐊', 3, 200000],
+    ['Blueberrinni Octopusini', '🫐', 3, 250000],
+
+    ['Frigo Camelo', '🐫', 4, 300000],
+    ['Orangutini Ananassini', '🍍', 4, 400000],
+    ['Rhino Toasterino', '🦏', 4, 450000],
+    ['Bombardiro Crocodilo', '💣', 4, 500000],
+    ['Cavallo Virtuso', '🐎', 4, 2500000],
+
+    ['Cocofanto Elefanto', '🐘', 5, 5000000],
+    ['Girafa Celestre', '🦒', 5, 7500000],
+    ['Tralalero Tralala', '👟', 5, 10000000],
+    ['Odin Din Din Dun', '🔱', 5, 12500000],
+    ['Unclito Samito', '🥸', 5, 25000000],
+    ['Trenostruzzo Turbo 3000', '🏎️', 5, 30000000],
+
+    ['La Vacca Saturno Saturnita', '🐄', 6, 50000000],
+    ['Los Tralaleritos', '🦈', 6, 100000000],
+    ['Graipuss Medussi', '🐙', 6, 250000000],
+    ['Pot Hotspot', '🔥', 6, 500000000],
+    ['Chicleteira Bicicleteira', '🚲', 6, 750000000],
+    ['La Grande Combinasion', '🎰', 6, 1000000000],
+    ['Nuclearo Dinossauro', '☢️', 6, 2500000000],
+    ['Garama and Madundung', '🍲', 6, 10000000000],
+    ['Dragon Cannelloni', '🐲', 6, 200000000000]
+  ];
+  function slug(name) { return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  var ITEMS = RAW_ITEMS.map(function (r) {
+    return { id: slug(r[0]), name: r[0], emoji: r[1], rarity: r[2], price: Math.max(1, Math.round(r[3] / COIN_RATE)) };
+  });
+  var ITEM_BY_ID = {};
+  ITEMS.forEach(function (i) { ITEM_BY_ID[i.id] = i; });
+
+  // ---------- Кейсы ----------
+  // Шанс предмета в кейсе ~ цена^(-skew): чем больше skew, тем реже дорогие предметы.
+  // Цена кейса считается автоматически: средний дроп × 1.1 (10% в пользу казино).
+  var CASE_DEFS = [
+    { key: 'free',   section: 'Разогрев',     name: 'Free Case',         icon: '📦', r: [0, 0], skew: 0, free: true },
+    { key: 'noob',   section: 'Разогрев',     name: 'Noob Case',         icon: '🧰', r: [0, 1], skew: 0.6 },
+    { key: 'pizza',  section: 'Разогрев',     name: 'Pizza Party',       icon: '🍕', skew: 0.5,
+      names: ['Noobini Pizzanini', 'Tim Cheese', 'Pipi Kiwi', 'Bambini Crostini', 'Avocadini Guffo', 'Perochello Lemonchello', 'Bananita Dolfinita'] },
+    { key: 'rare',   section: 'Классические', name: 'Rare Hunter',       icon: '🎯', r: [1, 2], skew: 0.8 },
+    { key: 'sahur',  section: 'Классические', name: 'Sahur Squad',       icon: '🥁', skew: 0.7,
+      names: ['Tung Tung Tung Sahur', 'Ta Ta Ta Ta Sahur', 'Ti Ti Ti Sahur', 'Cappuccino Assassino', 'Ballerina Cappuccina', 'Brr Brr Patapim', 'Trulimero Trulicina'] },
+    { key: 'epic',   section: 'Классические', name: 'Epic Case',         icon: '💼', r: [2, 3], skew: 0.9 },
+    { key: 'animals',section: 'Классические', name: 'Animal Kingdom',    icon: '🦁', skew: 0.9,
+      names: ['Cacto Hipopotamo', 'Salamino Penguino', 'Penguino Cocosino', 'Frigo Camelo', 'Rhino Toasterino', 'Cocofanto Elefanto', 'Girafa Celestre', 'La Vacca Saturno Saturnita'] },
+    { key: 'ocean',  section: 'Классические', name: 'Ocean Case',        icon: '🌊', skew: 0.9,
+      names: ['Trippi Troppi', 'Bananita Dolfinita', 'Blueberrinni Octopusini', 'Chef Crabracadabra', 'Glorbo Fruttodrillo', 'Bombardiro Crocodilo', 'Los Tralaleritos', 'Graipuss Medussi'] },
+    { key: 'legend', section: 'Премиум',      name: 'Legendary Case',    icon: '👑', r: [3, 4], skew: 1.0 },
+    { key: 'mythic', section: 'Премиум',      name: 'Mythic Case',       icon: '🔮', r: [4, 5], skew: 1.0 },
+    { key: 'god',    section: 'Премиум',      name: 'Brainrot God Case', icon: '⚡', r: [5, 6], skew: 1.3 },
+    { key: 'secret', section: 'Премиум',      name: 'Secret Case',       icon: '💎', r: [6, 6], skew: 0.5 },
+    { key: 'gamble', section: 'Рискованные',  name: 'Jackpot Gamble',    icon: '🎰', r: [0, 6], skew: 1.2 },
+    { key: 'lucky',  section: 'Рискованные',  name: 'Lucky Dip',         icon: '🍀', r: [0, 3], skew: 0 }
+  ];
+
+  function nicePrice(x) {
+    if (x < 10) return Math.max(1, Math.round(x));
+    var mag = Math.pow(10, Math.floor(Math.log(x) / Math.LN10) - 1);
+    return Math.max(1, Math.round(x / mag) * mag);
+  }
+  var CASES = {};
+  CASE_DEFS.forEach(function (def) {
+    var pool = def.names
+      ? def.names.map(function (n) { return ITEM_BY_ID[slug(n)]; }).filter(Boolean)
+      : ITEMS.filter(function (i) { return i.rarity >= def.r[0] && i.rarity <= def.r[1]; });
+    var ws = pool.map(function (i) { return Math.pow(i.price, -def.skew); });
+    var total = ws.reduce(function (a, b) { return a + b; }, 0);
+    var drops = pool.map(function (i, k) { return { item: i, p: ws[k] / total }; });
+    var ev = drops.reduce(function (s, d) { return s + d.p * d.item.price; }, 0);
+    var sorted = drops.slice().sort(function (a, b) { return b.item.price - a.item.price; });
+    CASES[def.key] = {
+      def: def, drops: drops, sorted: sorted,
+      price: def.free ? 0 : nicePrice(ev * 1.1),
+      min: sorted[sorted.length - 1].item.price, max: sorted[0].item.price
+    };
+  });
+
+  var UPGRADES = [
+    { id: 'luck', icon: '🍀', name: 'Удача', desc: '+4% шанс, что кейс перебросит дроп и оставит лучший', max: 10,
+      cost: function (l) { return Math.round(100 * Math.pow(2.2, l)); } }
+  ];
+
+  var TAP_LIMIT = 15;               // всего можно натапать 15 монет
+  var DAY_MS = 24 * 60 * 60 * 1000;
+  var SAVE_KEY = 'brainrot_lab_v4';
+  var MIN_CHANCE = 1, MAX_CHANCE = 95;
+
+  function defaultState() {
+    return {
+      coins: 100,
+      inventory: [],                 // { itemId, count }
+      discovered: {},
+      upgrades: { luck: 0 },
+      stats: { taps: 0, cases: 0, merges: 0, sold: 0, ups: 0, wins: 0 },
+      tapEarned: 0,
+      lastFree: 0,
+      lastDaily: 0,
+      streak: 0
+    };
+  }
+  var state = defaultState();
+
+  function loadGame() {
+    try {
+      var saved = localStorage.getItem(SAVE_KEY);
+      if (!saved) return;
+      var p = JSON.parse(saved), d = defaultState(), k;
+      if (p && typeof p === 'object') {
+        if (typeof p.coins === 'number' && isFinite(p.coins)) d.coins = p.coins;
+        if (Array.isArray(p.inventory)) {
+          d.inventory = p.inventory.filter(function (s) { return s && ITEM_BY_ID[s.itemId] && s.count >= 1; })
+            .map(function (s) { return { itemId: s.itemId, count: Math.floor(s.count) }; });
         }
+        if (p.discovered && typeof p.discovered === 'object') d.discovered = p.discovered;
+        if (p.upgrades) for (k in d.upgrades) if (typeof p.upgrades[k] === 'number') d.upgrades[k] = p.upgrades[k];
+        if (p.stats) for (k in d.stats) if (typeof p.stats[k] === 'number') d.stats[k] = p.stats[k];
+        ['tapEarned', 'lastFree', 'lastDaily', 'streak'].forEach(function (f) { if (typeof p[f] === 'number') d[f] = p[f]; });
+        d.inventory.forEach(function (s) { d.discovered[s.itemId] = true; });
+      }
+      state = d;
+    } catch (e) {}
+  }
+  function saveGame() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
 
-        function notify(msg) {
-            if (tg && tg.showAlert) {
-                tg.showAlert(msg);
-            } else {
-                alert(msg);
-            }
+  // ---------- Хелперы ----------
+  function getItem(id) { return ITEM_BY_ID[id] || null; }
+  function itemsOfRarity(r) { return ITEMS.filter(function (i) { return i.rarity === r; }); }
+  function randomOf(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function fmt(n) {
+    n = Math.floor(n);
+    if (n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.?0+$/, '') + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M';
+    if (n >= 1e4) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+    return String(n);
+  }
+  function fmtPct(c) { return String(parseFloat(c.toFixed(1))); }
+  function fmtDrop(p) { var v = p * 100; return (v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v >= 0.01 ? v.toFixed(2) : '<0.01') + '%'; }
+
+  function findSlot(itemId) {
+    for (var i = 0; i < state.inventory.length; i++) if (state.inventory[i].itemId === itemId) return state.inventory[i];
+    return null;
+  }
+  function addItem(itemId) {
+    state.discovered[itemId] = true;
+    var s = findSlot(itemId);
+    if (s) s.count += 1; else state.inventory.push({ itemId: itemId, count: 1 });
+  }
+  function removeItem(itemId, n) {
+    var s = findSlot(itemId);
+    if (!s || s.count < n) return false;
+    s.count -= n;
+    if (s.count <= 0) state.inventory.splice(state.inventory.indexOf(s), 1);
+    return true;
+  }
+
+  // ---------- Аватарки ----------
+  function hashStr(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  function initials(name) {
+    var w = name.split(/\s+/).filter(Boolean);
+    return (w.length === 1 ? w[0].slice(0, 2) : w.slice(0, 3).map(function (x) { return x.charAt(0); }).join('')).toUpperCase();
+  }
+  function avatarEl(item, size) {
+    var rar = RARITIES[item.rarity];
+    var h = hashStr(item.id), h1 = h % 360, h2 = (h1 + 35 + (h >> 3) % 60) % 360;
+    var a = el('div', 'av');
+    a.style.width = a.style.height = size + 'px';
+    a.style.borderRadius = Math.round(size * 0.26) + 'px';
+    a.style.background = 'linear-gradient(145deg, hsl(' + h1 + ',60%,34%), hsl(' + h2 + ',65%,16%))';
+    a.style.border = '2px solid ' + rar.color;
+    if (item.rarity >= 3) a.style.boxShadow = '0 0 ' + Math.round(size * 0.28) + 'px ' + rar.color + '77';
+    var em = el('div', 'av-emoji', item.emoji);
+    em.style.fontSize = Math.round(size * 0.5) + 'px';
+    em.style.marginBottom = Math.round(size * 0.1) + 'px';
+    var mo = el('div', 'av-mono', initials(item.name));
+    mo.style.fontSize = Math.max(8, Math.round(size * 0.17)) + 'px';
+    a.appendChild(em);
+    a.appendChild(mo);
+    if (AVATAR_DIR) {
+      var img = new Image();
+      img.className = 'av-img';
+      img.alt = '';
+      img.onload = function () { a.classList.add('has-img'); };
+      img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img); };
+      img.src = AVATAR_DIR + item.id + '.png';
+      a.appendChild(img);
+    }
+    return a;
+  }
+
+  // ============================================================
+  //                          КЕЙСЫ
+  // ============================================================
+  function renderCases() {
+    var list = $('casesList');
+    list.textContent = '';
+    var lastSection = null;
+    CASE_DEFS.forEach(function (def) {
+      var c = CASES[def.key];
+      if (def.section !== lastSection) { list.appendChild(el('h3', null, def.section)); lastSection = def.section; }
+
+      var box = el('div', 'case-box');
+      var card = el('div', 'case-card');
+      card.appendChild(el('div', 'case-icon', def.icon));
+      var info = el('div', 'case-info');
+      info.appendChild(el('div', 'case-title', def.name));
+      info.appendChild(el('div', 'case-range', c.drops.length + ' предм. · от ' + fmt(c.min) + ' до ' + fmt(c.max) + ' 🪙'));
+      var tgl = el('button', 'case-toggle', 'Содержимое ▾');
+      tgl.type = 'button';
+      info.appendChild(tgl);
+      card.appendChild(info);
+
+      var btn = el('button', 'btn ' + (def.free ? '' : 'btn-gold'), def.free ? 'Бесплатно' : fmt(c.price) + ' 🪙');
+      btn.type = 'button';
+      btn.id = 'caseBtn_' + def.key;
+      if (!def.free) btn.setAttribute('data-cost', c.price);
+      btn.onclick = function () { openCase(def.key); };
+      card.appendChild(btn);
+      box.appendChild(card);
+
+      var prev = el('div', 'case-preview');
+      var built = false;
+      tgl.onclick = function () {
+        if (!built) {
+          c.sorted.forEach(function (d) {
+            var pc = el('div', 'pick-card static');
+            pc.style.borderColor = RARITIES[d.item.rarity].color;
+            pc.appendChild(el('div', 'chip left', fmtDrop(d.p)));
+            pc.appendChild(avatarEl(d.item, 48));
+            pc.appendChild(el('div', 'pick-name', d.item.name));
+            pc.appendChild(el('div', 'pick-price', fmt(d.item.price) + ' 🪙'));
+            prev.appendChild(pc);
+          });
+          built = true;
         }
+        var open = prev.classList.toggle('open');
+        tgl.textContent = open ? 'Скрыть ▴' : 'Содержимое ▾';
+      };
+      box.appendChild(prev);
+      list.appendChild(box);
+    });
+  }
 
-        var ITEMS = new Array(
-            { id: 'c1', name: 'Кот в очках', emoji: '🐱', rarity: 'common', rarityName: 'Обычный', baseIncome: 2 },
-            { id: 'c2', name: 'Шлёпа', emoji: '🐆', rarity: 'common', rarityName: 'Обычный', baseIncome: 3 },
-            { id: 'r1', name: 'Чиловый парень', emoji: '🐶', rarity: 'rare', rarityName: 'Редкий', baseIncome: 8 },
-            { id: 'r2', name: 'Амогус', emoji: '📮', rarity: 'rare', rarityName: 'Редкий', baseIncome: 11 },
-            { id: 'e1', name: 'Пепе-лягух', emoji: '🐸', rarity: 'epic', rarityName: 'Эпический', baseIncome: 28 },
-            { id: 'e2', name: 'Гигачад', emoji: '🗿', rarity: 'epic', rarityName: 'Эпический', baseIncome: 35 },
-            { id: 'l1', name: 'Сигма-крипер', emoji: '🦖', rarity: 'legendary', rarityName: 'Легендарный', baseIncome: 95 },{ id: 'm1', name: 'Золотой Скибиди', emoji: '🚽', rarity: 'mythic', rarityName: 'Мифический', baseIncome: 260 }
-);
-var RARITY_COLORS = {
-common: '#94a1b2',
-rare: '#3da9fc',
-epic: '#a855f7',
-legendary: '#f59e0b',
-mythic: '#ef4444'
-};
-var state = {
-coins: 150,
-freeCaseTimer: 0,
-inventory: new Array()
-};
-function loadGame() {
-try {
-var saved = localStorage.getItem('brainrot_caser_ok');
-if (saved) {
-var parsed = JSON.parse(saved);
-if (parsed && Array.isArray(parsed.inventory)) {
-state = parsed;
-}
-}
-} catch (e) {}
-updateUI();
-}
-function saveGame() {
-try {
-localStorage.setItem('brainrot_caser_ok', JSON.stringify(state));
-} catch (e) {}
-}
-function getItemIncome(slot) {
-var item = ITEMS.find(function(i) { return i.id === slot.itemId; });
-if (!item) return 0;
-return Math.round(item.baseIncome * (1 + (slot.level - 1) * 0.5) * slot.count);
-}
-function getTotalIncome() {
-return state.inventory.reduce(function(sum, slot) { return sum + getItemIncome(slot); }, 0);
-}
-function getUpgradeCost(slot) {
-var item = ITEMS.find(function(i) { return i.id === slot.itemId; });
-if (!item) return 100;
-return Math.round(item.baseIncome * 15 * Math.pow(1.4, slot.level - 1));
-}
-function tapCoin() {
-state.coins += 5;
-if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-updateUI();
-saveGame();
-}
-function rollItem(caseType) {
-var rand = Math.random() * 100;
-var pool = new Array();
-if (caseType === 'free') {
-if (rand < 70) pool = ITEMS.filter(function(i) { return i.rarity === 'common'; });
-else if (rand < 95) pool = ITEMS.filter(function(i) { return i.rarity === 'rare'; });
-else pool = ITEMS.filter(function(i) { return i.rarity === 'epic'; });
-} else if (caseType === 'meme') {
-if (rand < 55) pool = ITEMS.filter(function(i) { return i.rarity === 'rare'; });
-else if (rand < 90) pool = ITEMS.filter(function(i) { return i.rarity === 'epic'; });
-else pool = ITEMS.filter(function(i) { return i.rarity === 'legendary'; });
-} else {
-if (rand < 55) pool = ITEMS.filter(function(i) { return i.rarity === 'epic'; });
-else if (rand < 90) pool = ITEMS.filter(function(i) { return i.rarity === 'legendary'; });
-else pool = ITEMS.filter(function(i) { return i.rarity === 'mythic'; });
-}
-return pool.at(Math.floor(Math.random() * pool.length));
-}
-var isRolling = false;
-function openCase(type) {
-if (isRolling) return;
-if (type === 'free') {
-if (state.freeCaseTimer > 0) return;
-state.freeCaseTimer = 10;
-} else if (type === 'meme') {
-if (state.coins < 150) return notify('Не хватает монет! Нужно 150 🪙');
-state.coins -= 150;
-} else if (type === 'sigma') {
-if (state.coins < 600) return notify('Не хватает монет! Нужно 600 🪙');
-state.coins -= 600;
-}
-isRolling = true;
-updateUI();
-var modal = document.getElementById('openModal');
-var status = document.getElementById('modalStatus');
-var emojiEl = document.getElementById('dropEmoji');
-var nameEl = document.getElementById('dropName');
-var rarityEl = document.getElementById('dropRarity');
-var claimBtn = document.getElementById('claimBtn');
-var box = document.getElementById('rouletteBox');
-modal.classList.add('open');
-claimBtn.style.display = 'none';
-status.innerText = 'Крутим рулетку...';
-rarityEl.innerText = '';
-box.style.borderColor = '#7f5af0';
-var wonItem = rollItem(type);
-var ticks = 0;
-var spin = setInterval(function() {
-var randomPreview = ITEMS.at(Math.floor(Math.random() * ITEMS.length));
-emojiEl.innerText = randomPreview.emoji;
-nameEl.innerText = randomPreview.name;
-ticks++;
-if (ticks >= 12) {
-clearInterval(spin);
-emojiEl.innerText = wonItem.emoji;
-nameEl.innerText = wonItem.name;
-rarityEl.innerText = wonItem.rarityName;
-rarityEl.style.color = RARITY_COLORS[wonItem.rarity];
-box.style.borderColor = RARITY_COLORS[wonItem.rarity];
-status.innerText = 'Тебе выпал:';
-claimBtn.style.display = 'inline-block';
-if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-addItemToInventory(wonItem.id, 1);
-isRolling = false;
-saveGame();
-updateUI();
-}
-}, 85);
-}
-function closeModal() {
-document.getElementById('openModal').classList.remove('open');
-}
-function addItemToInventory(itemId, level) {
-var existing = state.inventory.find(function(s) { return s.itemId === itemId && s.level === level; });
-if (existing) existing.count += 1;
-else state.inventory.push({ itemId: itemId, level: level, count: 1 });
-}
-function upgradeSlot(index) {
-var slot = state.inventory.at(index);
-if (!slot) return;
-var cost = getUpgradeCost(slot);
-if (state.coins < cost) return notify('Не хватает монет! Нужно ' + cost + ' 🪙');
-state.coins -= cost;
-if (slot.count > 1) {
-slot.count -= 1;
-addItemToInventory(slot.itemId, slot.level + 1);
-} else {
-var nextLevelSlot = state.inventory.find(function(s) { return s.itemId === slot.itemId && s.level === slot.level + 1; });
-if (nextLevelSlot) {
-nextLevelSlot.count += 1;
-state.inventory.splice(index, 1);
-} else {
-slot.level += 1;
-}
-}
-if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
-saveGame();
-updateUI();
-}
-function mergeSlot(index) {
-var slot = state.inventory.at(index);
-if (!slot || slot.count < 3) return;
-var currentItemIndex = ITEMS.findIndex(function(i) { return i.id === slot.itemId; });
-if (currentItemIndex >= ITEMS.length - 1) return notify('Это максимальная редкость!');
-var nextItem = ITEMS.at(currentItemIndex + 1);
-slot.count -= 3;
-if (slot.count <= 0) state.inventory.splice(index, 1);
-addItemToInventory(nextItem.id, 1);
-if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-notify('Слияние успешно! Получен: ' + nextItem.emoji + ' ' + nextItem.name);
-saveGame();
-updateUI();
-}
-function renderInventory() {
-var grid = document.getElementById('inventoryGrid');
-grid.innerHTML = '';
-if (state.inventory.length === 0) {
-var empty = document.createElement('div');
-empty.className = 'empty-text';
-empty.innerText = 'Инвентарь пуст. Открой кейс!';
-grid.appendChild(empty);
-return;
-}
-state.inventory.forEach(function(slot, index) {
-var item = ITEMS.find(function(i) { return i.id === slot.itemId; });
-if (!item) return;
-var income = getItemIncome(slot);
-var upgCost = getUpgradeCost(slot);
-var isMax = ITEMS.findIndex(function(i) { return i.id === slot.itemId; }) === ITEMS.length - 1;
-var card = document.createElement('div');
-card.className = 'item-card';
-card.style.borderColor = RARITY_COLORS[item.rarity];
-var lvlBadge = document.createElement('div');
-lvlBadge.className = 'item-lvl';
-lvlBadge.innerText = 'Ур. ' + slot.level;
-var cntBadge = document.createElement('div');
-cntBadge.className = 'item-count';
-cntBadge.innerText = 'x' + slot.count;
-var emojiDiv = document.createElement('div');
-emojiDiv.className = 'item-emoji';
-emojiDiv.innerText = item.emoji;
-var nameDiv = document.createElement('div');
-nameDiv.className = 'item-name';
-nameDiv.innerText = item.name;
-var incDiv = document.createElement('div');
-incDiv.className = 'item-income';
-incDiv.innerText = '+' + income + ' 🪙/сек';
-var actionsDiv = document.createElement('div');
-actionsDiv.className = 'item-actions';
-var upgBtn = document.createElement('button');
-upgBtn.type = 'button';
-upgBtn.className = 'btn btn-sm';
-upgBtn.innerText = '⬆️ Улучшить (' + upgCost + ' 🪙)';
-upgBtn.onclick = function() { upgradeSlot(index); };
-actionsDiv.appendChild(upgBtn);
-if (slot.count >= 3 && !isMax) {
-var mrgBtn = document.createElement('button');
-mrgBtn.type = 'button';
-mrgBtn.className = 'btn btn-gold btn-sm';
-mrgBtn.innerText = '✨ Слить 3 в 1';
-mrgBtn.onclick = function() { mergeSlot(index); };
-actionsDiv.appendChild(mrgBtn);
-}
-card.appendChild(lvlBadge);
-card.appendChild(cntBadge);
-card.appendChild(emojiDiv);
-card.appendChild(nameDiv);
-card.appendChild(incDiv);
-card.appendChild(actionsDiv);
-grid.appendChild(card);
-});
-}
-function updateUI() {
-document.getElementById('coins').innerText = Math.floor(state.coins);
-document.getElementById('incomePerSec').innerText = '+' + getTotalIncome() + '/с';
-var freeBtn = document.getElementById('freeCaseBtn');
-if (state.freeCaseTimer > 0) {
-freeBtn.disabled = true;
-freeBtn.innerText = state.freeCaseTimer + ' сек';
-} else {
-freeBtn.disabled = false;
-freeBtn.innerText = 'Бесплатно';
-}
-if (document.getElementById('tab-inventory').classList.contains('active')) {
-renderInventory();
-}
-}
-function switchTab(tabName) {
-document.getElementById('tab-cases').classList.toggle('active', tabName === 'cases');
-document.getElementById('tab-inventory').classList.toggle('active', tabName === 'inventory');
-document.getElementById('navCases').classList.toggle('active', tabName === 'cases');
-document.getElementById('navInventory').classList.toggle('active', tabName === 'inventory');
-if (tabName === 'inventory') renderInventory();
-}
-document.getElementById('tapBtn').onclick = tapCoin;
-document.getElementById('freeCaseBtn').onclick = function() { openCase('free'); };
-document.getElementById('memeCaseBtn').onclick = function() { openCase('meme'); };
-document.getElementById('sigmaCaseBtn').onclick = function() { openCase('sigma'); };
-document.getElementById('claimBtn').onclick = closeModal;
-document.getElementById('navCases').onclick = function() { switchTab('cases'); };
-document.getElementById('navInventory').onclick = function() { switchTab('inventory'); };
-setInterval(function() {
-var income = getTotalIncome();
-if (income > 0) state.coins += income;
-if (state.freeCaseTimer > 0) state.freeCaseTimer -= 1;
-updateUI();
-saveGame();
-}, 1000);
-loadGame/html
+  function pickDrop(c) {
+    var r = Math.random(), acc = 0;
+    for (var i = 0; i < c.drops.length; i++) {
+      acc += c.drops[i].p;
+      if (r < acc) return c.drops[i].item;
+    }
+    return c.drops[c.drops.length - 1].item;
+  }
+  function rollItem(key) {
+    var c = CASES[key], it = pickDrop(c);
+    if (Math.random() < state.upgrades.luck * 0.04) {   // «удача»: второй бросок, берём лучший
+      var it2 = pickDrop(c);
+      if (it2.price > it.price) it = it2;
+    }
+    return it;
+  }
+
+  function freeLeftMs() { return DAY_MS - (Date.now() - state.lastFree); }
+  function fmtClock(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  var TILE_W = 96;
+  var caseSpinning = false, caseTimer = null, caseFinalX = 0, caseWon = null;
+
+  function openCase(key) {
+    if (caseSpinning || upSpinning) return;
+    var c = CASES[key];
+    if (c.def.free) {
+      if (freeLeftMs() > 0) return toast('Бесплатный кейс будет доступен через ' + fmtClock(freeLeftMs()));
+      state.lastFree = Date.now();
+    } else {
+      if (state.coins < c.price) return toast('Не хватает монет! Нужно ' + fmt(c.price) + ' 🪙');
+      state.coins -= c.price;
+    }
+    caseSpinning = true;
+    var won = rollItem(key);
+    caseWon = won;
+    addItem(won.id);                 // результат применяется сразу, анимация — только визуал
+    state.stats.cases++;
+    saveGame();
+    updateUI();
+
+    var track = $('stripTrack');
+    track.textContent = '';
+    var winIndex = 34, total = 42;
+    for (var i = 0; i < total; i++) {
+      var it = (i === winIndex) ? won : pickDrop(c);
+      var tile = el('div', 'tile');
+      tile.style.borderBottomColor = RARITIES[it.rarity].color;
+      tile.appendChild(avatarEl(it, 52));
+      tile.appendChild(el('div', 'tile-name', it.name));
+      tile.appendChild(el('div', 'tile-price', fmt(it.price) + ' 🪙'));
+      track.appendChild(tile);
+    }
+
+    $('caseStatus').textContent = c.def.name + ' — открываем...';
+    $('caseResult').classList.remove('show');
+    $('caseActions').style.display = 'none';
+    $('caseSkipBtn').style.display = '';
+    $('stripBox').style.display = '';
+    $('caseModal').classList.add('open');
+
+    var bw = $('stripBox').clientWidth;
+    caseFinalX = -(winIndex * TILE_W + TILE_W / 2 - bw / 2 + (Math.random() * 60 - 30));
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(0px)';
+    void track.offsetWidth;
+    track.style.transition = 'transform 5s cubic-bezier(.08,.6,.12,1)';
+    track.style.transform = 'translateX(' + caseFinalX + 'px)';
+    haptic('impact', 'light');
+    caseTimer = setTimeout(finishCase, 5100);
+  }
+
+  function skipCase() {
+    if (!caseSpinning) return;
+    clearTimeout(caseTimer);
+    var track = $('stripTrack');
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(' + caseFinalX + 'px)';
+    finishCase();
+  }
+
+  function finishCase() {
+    if (!caseSpinning) return;
+    caseSpinning = false;
+    clearTimeout(caseTimer);
+    var won = caseWon, rar = RARITIES[won.rarity];
+    $('caseStatus').textContent = 'Тебе выпал:';
+    var holder = $('resAvatar');
+    holder.textContent = '';
+    holder.appendChild(avatarEl(won, 96));
+    $('resName').textContent = won.name;
+    $('resRarity').textContent = rar.name;
+    $('resRarity').style.color = rar.color;
+    $('resPrice').textContent = fmt(won.price) + ' 🪙';
+    $('caseResult').style.borderColor = rar.color;
+    $('caseResult').style.boxShadow = '0 0 28px ' + rar.color + '88';
+    $('caseResult').classList.add('show');
+    $('caseSkipBtn').style.display = 'none';
+    $('stripBox').style.display = 'none';
+    $('sellNowBtn').textContent = 'Продать (' + fmt(won.price) + ' 🪙)';
+    $('caseActions').style.display = 'flex';
+    haptic('notification', won.rarity >= 3 ? 'success' : 'warning');
+    toast('Тебе выпал ' + won.name + ' (' + rar.name + ')');
+  }
+
+  function closeCaseModal() {
+    if (caseSpinning) return;
+    $('caseModal').classList.remove('open');
+    refreshActiveTab();
+  }
+  function sellWonNow() {
+    if (caseSpinning || !caseWon) return closeCaseModal();
+    if (removeItem(caseWon.id, 1)) { state.coins += caseWon.price; state.stats.sold++; }
+    caseWon = null;
+    saveGame();
+    closeCaseModal();
+  }
+
+  // ============================================================
+  //                        АПГРЕЙДЕР
+  // ============================================================
+  var up = { stakeId: null, targetId: null, coins: 0, preset: null };
+  var upMode = 'mine';
+  var upSpinning = false, upTimer = null, upFinalDeg = 0;
+  var upResult = null;        // результат, который показывается в центре колеса
+  var upPending = null;       // результат, который станет виден после анимации
+  var upSnap = null;          // «снимок» ставки/цели/шанса на время спина, чтобы шанс не пропадал
+
+  function upStats() {
+    var stake = up.stakeId ? getItem(up.stakeId) : null;
+    var target = up.targetId ? getItem(up.targetId) : null;
+    var stakeVal = (stake ? stake.price : 0) + up.coins;
+    var r = { stake: stake, target: target, stakeVal: stakeVal, ok: false, chance: null, msg: '' };
+    if (!stake) { r.msg = 'Выбери предмет из инвентаря'; return r; }
+    if (!target) { r.msg = 'Выбери цель'; return r; }
+    if (target.price <= stakeVal) { r.msg = 'Цель должна быть дороже ставки'; return r; }
+    var ch = stakeVal / target.price * 100;
+    r.chance = Math.min(MAX_CHANCE, ch);
+    if (ch < MIN_CHANCE) { r.msg = 'Шанс меньше 1% — возьми цель дешевле или добавь монет'; return r; }
+    r.ok = true;
+    return r;
+  }
+
+  function pickTargetNear(desired, minVal) {
+    var best = null;
+    ITEMS.forEach(function (it) {
+      if (it.price <= minVal) return;
+      var d = Math.abs(Math.log(it.price / desired));
+      if (!best || d < best.d) best = { it: it, d: d };
+    });
+    return best ? best.it : null;
+  }
+  function applyPreset() {
+    if (!up.preset) return;
+    var s = upStats();
+    if (!s.stake) return;
+    var parts = up.preset.split(':'), kind = parts[0], val = parseFloat(parts[1]);
+    var desired = kind === 'pct' ? s.stakeVal / (val / 100) : s.stakeVal * val;
+    var t = pickTargetNear(desired, s.stakeVal);
+    if (t) up.targetId = t.id;
+    else { up.targetId = null; toast('В каталоге нет цели дороже ставки'); }
+  }
+
+  function setCoinsStake(v, fromNumberInput) {
+    var max = Math.floor(state.coins);
+    v = Math.floor(Number(v));
+    if (!isFinite(v) || v < 0) v = 0;
+    if (v > max) v = max;
+    up.coins = v;
+    $('coinsRange').value = v;
+    if (!fromNumberInput) $('coinsNum').value = v;
+  }
+
+  function onUpChanged() {
+    if (!upSpinning) { upResult = null; upSnap = null; }
+    applyPreset();
+    refreshUpgrader();
+    renderPickGrid();
+  }
+
+  function fillSlot(slotEl, label, item) {
+    slotEl.textContent = '';
+    slotEl.appendChild(el('div', 'slot-label', label));
+    if (item) {
+      slotEl.classList.add('filled');
+      slotEl.style.borderColor = RARITIES[item.rarity].color;
+      slotEl.appendChild(avatarEl(item, 54));
+      slotEl.appendChild(el('div', 'slot-name', item.name));
+      slotEl.appendChild(el('div', 'slot-price', fmt(item.price) + ' 🪙'));
+    } else {
+      slotEl.classList.remove('filled');
+      slotEl.style.borderColor = '';
+      slotEl.appendChild(el('div', 'slot-plus', '+'));
+      slotEl.appendChild(el('div', 'slot-hint', label === 'СТАВКА' ? 'Выбери из инвентаря' : 'Выбери цель'));
+    }
+  }
+
+  function refreshUpgrader() {
+    if (!upSpinning && up.stakeId && !findSlot(up.stakeId)) up.stakeId = null;
+    setCoinsStake(up.coins, false);
+    $('coinsRange').max = Math.floor(state.coins);
+    $('coinsMax').textContent = 'Макс. ' + fmt(state.coins);
+
+    var real = upStats();
+    var showSnap = !!upSnap;                       // во время спина и после него шанс берём из снимка
+    var stakeItem = upSpinning ? upSnap.stake : real.stake;
+    var targetItem = upSpinning ? upSnap.target : real.target;
+    var chance = showSnap ? upSnap.chance : real.chance;
+
+    fillSlot($('slotStake'), 'СТАВКА', stakeItem);
+    fillSlot($('slotTarget'), 'ЦЕЛЬ', targetItem);
+
+    var deg = (chance !== null) ? chance * 3.6 : 0;
+    $('wheelRing').style.background = 'conic-gradient(#5ad1ff 0deg ' + deg + 'deg, #1b2a45 ' + deg + 'deg 360deg)';
+    var pct = $('wheelPct'), sub = $('wheelSub'), chEl = $('wheelChance');
+    pct.className = 'wheel-pct';
+    if (upResult) {
+      pct.textContent = upResult.win ? '✓' : '✕';
+      pct.classList.add(upResult.win ? 'win' : 'lose');
+      chEl.textContent = 'шанс был ' + fmtPct(chance) + '%';
+      sub.textContent = upResult.win ? 'Апгрейд удался' : 'Предмет потерян';
+    } else {
+      pct.textContent = chance !== null ? fmtPct(chance) + '%' : '—';
+      chEl.textContent = '';
+      sub.textContent = 'шанс успеха';
+    }
+    if (!upSpinning && !upResult) {
+      var ptr = $('wheelPointer');
+      ptr.style.transition = 'none';
+      ptr.style.transform = 'rotate(0deg)';
+    }
+
+    var btn = $('upgradeBtn');
+    if (upSpinning) { btn.disabled = false; btn.textContent = 'Пропустить'; }
+    else if (real.ok) { btn.disabled = false; btn.textContent = 'Улучшить (' + fmtPct(real.chance) + '%)'; }
+    else { btn.disabled = true; btn.textContent = real.msg || 'Улучшить'; }
+
+    var ps = document.querySelectorAll('#presets .preset');
+    for (var i = 0; i < ps.length; i++) {
+      var key = ps[i].getAttribute('data-kind') + ':' + ps[i].getAttribute('data-val');
+      ps[i].classList.toggle('active', up.preset === key);
+    }
+  }
+
+  function renderPickGrid() {
+    var grid = $('upPickGrid');
+    grid.textContent = '';
+    var q = $('upSearch').value.trim().toLowerCase();
+    var dir = $('upSort').value === 'desc' ? -1 : 1;
+    var s = upStats();
+    var rows;
+    if (upMode === 'mine') {
+      rows = state.inventory.map(function (sl) { return { item: getItem(sl.itemId), count: sl.count }; });
+    } else {
+      rows = ITEMS.map(function (i) { return { item: i, count: 0 }; });
+    }
+    rows = rows.filter(function (r) { return r.item && (!q || r.item.name.toLowerCase().indexOf(q) >= 0); })
+      .sort(function (a, b) { return (a.item.price - b.item.price) * dir; });
+
+    if (!rows.length) {
+      grid.appendChild(el('div', 'empty-text', upMode === 'mine' ? 'Тут пусто. Открой кейс или смени поиск.' : 'Ничего не найдено'));
+      return;
+    }
+    rows.forEach(function (r) {
+      var it = r.item, rar = RARITIES[it.rarity];
+      var selected = (upMode === 'mine' && up.stakeId === it.id) || (upMode === 'targets' && up.targetId === it.id);
+      var card = el('div', 'pick-card' + (selected ? ' selected' : ''));
+      card.style.borderColor = selected ? '' : rar.color;
+      if (upMode === 'mine') card.appendChild(el('div', 'chip', 'x' + r.count));
+      else if (s.stake && it.price > s.stakeVal) {
+        var ch = s.stakeVal / it.price * 100;
+        if (ch >= MIN_CHANCE) card.appendChild(el('div', 'chip left', fmtPct(Math.min(MAX_CHANCE, ch)) + '%'));
+      }
+      card.appendChild(avatarEl(it, 54));
+      card.appendChild(el('div', 'pick-name', it.name));
+      card.appendChild(el('div', 'pick-price', fmt(it.price) + ' 🪙'));
+      card.onclick = function () {
+        if (upSpinning) return;
+        if (upMode === 'mine') up.stakeId = (up.stakeId === it.id) ? null : it.id;
+        else { up.targetId = it.id; up.preset = null; }
+        haptic('impact', 'light');
+        onUpChanged();
+      };
+      grid.appendChild(card);
+    });
+  }
+
+  function doUpgrade() {
+    if (upSpinning) return skipUpgrade();
+    var s = upStats();
+    if (!s.ok) return toast(s.msg);
+    if (!findSlot(s.stake.id)) return toast('Предмет не найден в инвентаре');
+    if (up.coins > state.coins) return toast('Не хватает монет');
+
+    upSnap = { stake: s.stake, target: s.target, chance: s.chance };
+    upSpinning = true;
+    upResult = null;
+    var win = Math.random() * 100 < s.chance;
+
+    // результат применяется сразу, анимация — только визуал
+    removeItem(s.stake.id, 1);
+    state.coins -= up.coins;
+    state.stats.ups++;
+    if (win) { addItem(s.target.id); state.stats.wins++; }
+    upPending = { win: win, target: s.target, stake: s.stake };
+    up.coins = 0;
+    $('coinsNum').value = 0;
+    $('coinsRange').value = 0;
+    saveGame();
+    updateUI();
+
+    var zone = s.chance * 3.6;
+    var m = Math.min(2, zone / 4, (360 - zone) / 4);
+    var ang = win ? m + Math.random() * (zone - 2 * m)
+                  : zone + m + Math.random() * (360 - zone - 2 * m);
+    upFinalDeg = 360 * 5 + ang;
+
+    var ptr = $('wheelPointer');
+    ptr.style.transition = 'none';
+    ptr.style.transform = 'rotate(0deg)';
+    void ptr.offsetWidth;
+    ptr.style.transition = 'transform 4.6s cubic-bezier(.12,.55,.1,1)';
+    ptr.style.transform = 'rotate(' + upFinalDeg + 'deg)';
+    haptic('impact', 'medium');
+    refreshUpgrader();
+    renderPickGrid();
+    upTimer = setTimeout(finishUpgrade, 4700);
+  }
+
+  function skipUpgrade() {
+    if (!upSpinning) return;
+    clearTimeout(upTimer);
+    var ptr = $('wheelPointer');
+    ptr.style.transition = 'none';
+    ptr.style.transform = 'rotate(' + upFinalDeg + 'deg)';
+    finishUpgrade();
+  }
+
+  function finishUpgrade() {
+    if (!upSpinning) return;
+    clearTimeout(upTimer);
+    upSpinning = false;
+    upResult = upPending;
+    upPending = null;
+    if (!findSlot(upResult.stake.id)) up.stakeId = null;
+    if (upResult.win) {
+      haptic('notification', 'success');
+      toast('Апгрейд удался! Тебе выпал ' + upResult.target.name + ' (' + RARITIES[upResult.target.rarity].name + ')');
+    } else {
+      haptic('notification', 'error');
+      toast('Неудача — ' + upResult.stake.name + ' потерян');
+    }
+    refreshUpgrader();
+    renderPickGrid();
+  }
+
+  // ============================================================
+  //                         ИНВЕНТАРЬ
+  // ============================================================
+  var invMode = 'mine';
+
+  function sellOne(itemId) {
+    var it = getItem(itemId);
+    if (!it || !removeItem(itemId, 1)) return;
+    state.coins += it.price;
+    state.stats.sold++;
+    if (up.stakeId === itemId && !findSlot(itemId)) up.stakeId = null;
+    haptic('impact', 'light');
+    saveGame(); renderInventory(); updateUI();
+  }
+  function mergeItem(itemId) {
+    var it = getItem(itemId), slot = findSlot(itemId);
+    if (!it || !slot || slot.count < 3) return;
+    if (it.rarity >= RARITIES.length - 1) return toast('Это максимальная редкость!');
+    var next = randomOf(itemsOfRarity(it.rarity + 1));
+    removeItem(itemId, 3);
+    addItem(next.id);
+    state.stats.merges++;
+    haptic('notification', 'success');
+    toast('Слияние! Получен: ' + next.name);
+    saveGame(); renderInventory(); updateUI();
+  }
+
+  function renderInventory() {
+    var grid = $('inventoryGrid');
+    grid.textContent = '';
+    $('invSegMine').classList.toggle('active', invMode === 'mine');
+    $('invSegColl').classList.toggle('active', invMode === 'coll');
+
+    if (invMode === 'coll') {
+      $('invInfo').textContent = 'Открыто: ' + Object.keys(state.discovered).length + ' / ' + ITEMS.length + ' брейнротов.';
+      ITEMS.slice().sort(function (a, b) { return a.price - b.price; }).forEach(function (item) {
+        var rar = RARITIES[item.rarity], open = !!state.discovered[item.id];
+        var card = el('div', 'item-card' + (open ? '' : ' locked'));
+        card.style.borderColor = open ? rar.color : '';
+        if (open) card.appendChild(avatarEl(item, 64));
+        else { var q = el('div', 'av', '❓'); q.style.width = q.style.height = '64px'; q.style.fontSize = '28px'; q.style.border = '2px solid var(--border)'; q.style.borderRadius = '17px'; card.appendChild(q); }
+        card.appendChild(el('div', 'item-name', open ? item.name : '???'));
+        var rl = el('div', 'item-rarity', rar.name);
+        rl.style.color = rar.color;
+        card.appendChild(rl);
+        if (open) card.appendChild(el('div', 'item-price', fmt(item.price) + ' 🪙'));
+        grid.appendChild(card);
+      });
+      return;
+    }
+
+    $('invInfo').textContent = '3 одинаковых = слияние в случайного брейнрота следующей редкости. Прокачивать предметы можно в Апгрейдере.';
+    if (!state.inventory.length) {
+      grid.appendChild(el('div', 'empty-text', 'Инвентарь пуст. Открой кейс!'));
+      return;
+    }
+    var list = state.inventory.slice().sort(function (a, b) { return getItem(b.itemId).price - getItem(a.itemId).price; });
+    list.forEach(function (slot) {
+      var item = getItem(slot.itemId), rar = RARITIES[item.rarity];
+      var card = el('div', 'item-card');
+      card.style.borderColor = rar.color;
+      card.appendChild(el('div', 'item-count', 'x' + slot.count));
+      card.appendChild(avatarEl(item, 72));
+      card.appendChild(el('div', 'item-name', item.name));
+      var rl = el('div', 'item-rarity', rar.name);
+      rl.style.color = rar.color;
+      card.appendChild(rl);
+      card.appendChild(el('div', 'item-price', fmt(item.price) + ' 🪙'));
+
+      var actions = el('div', 'item-actions');
+      var upg = el('button', 'btn btn-sm', '⬆️ В апгрейдер');
+      upg.type = 'button';
+      upg.onclick = function () {
+        if (upSpinning) return toast('Дождись конца апгрейда');
+        up.stakeId = item.id; upMode = 'mine';
+        setSegUp();
+        switchTab('upgrader');
+        onUpChanged();
+      };
+      actions.appendChild(upg);
+      if (slot.count >= 3 && item.rarity < RARITIES.length - 1) {
+        var mrg = el('button', 'btn btn-gold btn-sm', '✨ Слить 3 в 1');
+        mrg.type = 'button';
+        mrg.onclick = function () { mergeItem(item.id); };
+        actions.appendChild(mrg);
+      }
+      var sell = el('button', 'btn btn-red btn-sm', '💰 Продать (' + fmt(item.price) + ' 🪙)');
+      sell.type = 'button';
+      sell.onclick = function () { sellOne(item.id); };
+      actions.appendChild(sell);
+      card.appendChild(actions);
+      grid.appendChild(card);
+    });
+  }
+
+  // ============================================================
+  //                          ПРОФИЛЬ
+  // ============================================================
+  function buyUpgrade(def) {
+    var lvl = state.upgrades[def.id];
+    if (lvl >= def.max) return;
+    var cost = def.cost(lvl);
+    if (state.coins < cost) return toast('Не хватает монет! Нужно ' + fmt(cost) + ' 🪙');
+    state.coins -= cost;
+    state.upgrades[def.id] = lvl + 1;
+    haptic('notification', 'success');
+    saveGame(); renderProfile(); updateUI();
+  }
+  function renderProfile() {
+    var list = $('shopList');
+    list.textContent = '';
+    UPGRADES.forEach(function (def) {
+      var lvl = state.upgrades[def.id], isMax = lvl >= def.max;
+      var card = el('div', 'shop-card');
+      card.appendChild(el('div', 'shop-icon', def.icon));
+      var info = el('div', 'shop-info');
+      info.appendChild(el('div', 'shop-title', def.name));
+      info.appendChild(el('div', 'shop-desc', def.desc));
+      info.appendChild(el('div', 'shop-lvl', 'Уровень ' + lvl + ' / ' + def.max));
+      card.appendChild(info);
+      var btn = el('button', 'btn btn-gold', isMax ? 'MAX' : fmt(def.cost(lvl)) + ' 🪙');
+      btn.type = 'button';
+      if (isMax) btn.disabled = true; else btn.setAttribute('data-cost', def.cost(lvl));
+      btn.onclick = function () { buyUpgrade(def); };
+      card.appendChild(btn);
+      list.appendChild(card);
+    });
+    var st = state.stats;
+    $('statsBox').textContent =
+      '📊 Кейсов открыто: ' + st.cases + ' · апгрейдов: ' + st.ups + ' (успешных: ' + st.wins + ')' +
+      ' · слияний: ' + st.merges + ' · продано предметов: ' + st.sold +
+      ' · коллекция: ' + Object.keys(state.discovered).length + '/' + ITEMS.length;
+  }
+
+  var resetArmed = false, resetTimer = null;
+  function onReset() {
+    var b = $('resetBtn');
+    if (!resetArmed) {
+      resetArmed = true;
+      b.textContent = 'Нажми ещё раз для сброса';
+      resetTimer = setTimeout(function () { resetArmed = false; b.textContent = 'Сбросить прогресс'; }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    resetArmed = false;
+    b.textContent = 'Сбросить прогресс';
+    state = defaultState();
+    up = { stakeId: null, targetId: null, coins: 0, preset: null };
+    upResult = null; upSnap = null;
+    saveGame();
+    toast('Прогресс сброшен');
+    refreshActiveTab();
+  }
+
+  // ============================================================
+  //                   ТАП, БОНУС, ОБЩИЙ UI
+  // ============================================================
+  function floatText(x, y, text) {
+    var f = el('div', 'float-text', text);
+    f.style.left = (x - 14) + 'px';
+    f.style.top = (y - 20) + 'px';
+    document.body.appendChild(f);
+    setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 800);
+  }
+  function tapCoin(ev) {
+    if (state.tapEarned >= TAP_LIMIT) return toast('Лимит бесплатных тапов исчерпан (' + TAP_LIMIT + ' 🪙)');
+    state.tapEarned += 1;
+    state.coins += 1;
+    state.stats.taps++;
+    floatText(ev && ev.clientX ? ev.clientX : innerWidth / 2, ev && ev.clientY ? ev.clientY : innerHeight / 2, '+1');
+    haptic('impact', 'light');
+    saveGame();
+    updateUI();
+  }
+  function dailyReward() {
+    var next = (state.lastDaily > 0 && Date.now() - state.lastDaily < 2 * DAY_MS) ? state.streak + 1 : 1;
+    return 10 + 5 * Math.min(next, 7);
+  }
+  function claimDaily() {
+    var now = Date.now();
+    if (now - state.lastDaily < DAY_MS) return;
+    state.streak = (state.lastDaily > 0 && now - state.lastDaily < 2 * DAY_MS) ? state.streak + 1 : 1;
+    state.lastDaily = now;
+    var reward = 10 + 5 * Math.min(state.streak, 7);
+    state.coins += reward;
+    haptic('notification', 'success');
+    saveGame(); updateUI();
+    toast('Ежедневный бонус: +' + reward + ' 🪙 (серия: ' + state.streak + ' дн.)');
+  }
+
+  function updateUI() {
+    $('coins').textContent = fmt(state.coins);
+
+    var left = TAP_LIMIT - state.tapEarned;
+    $('tapBtn').textContent = left > 0 ? '+1 🪙' : 'Лимит';
+    $('tapBtn').disabled = left <= 0;
+    $('tapInfo').textContent = 'Можно натапать всего ' + TAP_LIMIT + ' 🪙 · осталось ' + left;
+
+    var freeBtn = $('caseBtn_free');
+    if (freeBtn) {
+      var fl = freeLeftMs();
+      if (fl > 0) { freeBtn.disabled = true; freeBtn.textContent = fmtClock(fl); }
+      else { freeBtn.disabled = false; freeBtn.textContent = 'Бесплатно'; }
+    }
+
+    var dBtn = $('dailyBtn'), dInfo = $('dailyInfo');
+    var dl = DAY_MS - (Date.now() - state.lastDaily);
+    if (dl <= 0) {
+      dBtn.disabled = false; dBtn.textContent = '+' + dailyReward() + ' 🪙';
+      dInfo.textContent = 'Серия: ' + state.streak + ' дн. Награда растёт до 7-го дня';
+    } else {
+      dBtn.disabled = true; dBtn.textContent = fmtClock(dl);
+      dInfo.textContent = 'Серия: ' + state.streak + ' дн. Следующий бонус через ' + fmtClock(dl);
+    }
+
+    if (currentTab === 'upgrader') {
+      $('coinsRange').max = Math.floor(state.coins);
+      $('coinsMax').textContent = 'Макс. ' + fmt(state.coins);
+    }
+
+    var costly = document.querySelectorAll('[data-cost]');
+    for (var i = 0; i < costly.length; i++) {
+      costly[i].classList.toggle('poor', state.coins < parseFloat(costly[i].getAttribute('data-cost')));
+    }
+  }
+
+  var currentTab = 'cases';
+  var TABS = ['cases', 'upgrader', 'inventory', 'profile', 'admin'];
+  function refreshActiveTab() {
+    if (currentTab === 'inventory') renderInventory();
+    else if (currentTab === 'profile') renderProfile();
+    else if (currentTab === 'upgrader') { refreshUpgrader(); renderPickGrid(); }
+    updateUI();
+  }
+  function switchTab(tabName) {
+    currentTab = tabName;
+    TABS.forEach(function (t) {
+      $('tab-' + t).classList.toggle('active', t === tabName);
+      var navEl = $('nav' + t.charAt(0).toUpperCase() + t.slice(1));
+      if (navEl) navEl.classList.toggle('active', t === tabName || (t === 'profile' && tabName === 'admin'));
+    });
+    refreshActiveTab();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function setSegUp() {
+    $('upSegMine').classList.toggle('active', upMode === 'mine');
+    $('upSegTargets').classList.toggle('active', upMode === 'targets');
+  }
+
+  // ============================================================
+  //                       АДМИН-ПАНЕЛЬ
+  // ============================================================
+  // Адрес сервера (см. server.js). Без него выдача другим игрокам недоступна,
+  // а админ-код проверяется только в приложении. Пример: 'https://my-server.example.com'
+  var API_URL = '';
+
+  // Код хранится в виде хэша, а не открытым текстом. Это лишь защита от случайного подглядывания:
+  // настоящая проверка кода при выдаче другим игрокам выполняется на сервере.
+  var ADMIN_HASH = 2992801864586310;
+  function cyrb53(str, seed) {
+    var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (var i = 0, ch; i < str.length; i++) {
+      ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+
+  var adminCode = null;                 // код живёт только в памяти до закрытия приложения
+  var admFails = 0, admLockUntil = 0;
+  var MAX_GRANT = 1e12;
+
+  function setStatus(id, text, ok) {
+    var s = $(id);
+    s.textContent = text || '';
+    s.className = 'adm-status' + (text ? (ok ? ' ok' : ' err') : '');
+  }
+  function parseAmount(v) {
+    var n = Math.floor(Number(v));
+    return (isFinite(n) && n >= 1 && n <= MAX_GRANT) ? n : null;
+  }
+
+  function adminLogin() {
+    var now = Date.now();
+    if (now < admLockUntil) return setStatus('admLoginStatus', 'Слишком много попыток. Подожди ' + Math.ceil((admLockUntil - now) / 1000) + ' сек.', false);
+    var code = $('admCode').value.trim().toUpperCase();
+    if (cyrb53('brainlab:' + code, 7) === ADMIN_HASH) {
+      adminCode = code;
+      admFails = 0;
+      $('admCode').value = '';
+      setStatus('admLoginStatus', '', true);
+      haptic('notification', 'success');
+      switchTab('admin');
+    } else {
+      admFails++;
+      if (admFails >= 5) { admLockUntil = now + 60000; admFails = 0; setStatus('admLoginStatus', 'Неверный код. Вход заблокирован на 60 сек.', false); }
+      else setStatus('admLoginStatus', 'Неверный код (' + admFails + '/5)', false);
+      haptic('notification', 'error');
+    }
+  }
+  function adminExit() {
+    adminCode = null;
+    setStatus('admSelfStatus', '', true);
+    setStatus('admUserStatus', '', true);
+    switchTab('profile');
+  }
+  function adminGiveSelf() {
+    if (!adminCode) return;
+    var n = parseAmount($('admSelfAmt').value);
+    if (!n) return setStatus('admSelfStatus', 'Введи сумму от 1 до 1 000 000 000 000', false);
+    state.coins += n;
+    saveGame(); updateUI();
+    $('admSelfAmt').value = '';
+    haptic('notification', 'success');
+    setStatus('admSelfStatus', 'Выдано себе +' + fmt(n) + ' 🪙. Баланс: ' + fmt(state.coins), true);
+  }
+
+  function api(path, body) {
+    return fetch(API_URL.replace(/\/+$/, '') + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j && j.error ? j.error : 'Ошибка сервера (' + r.status + ')');
+        return j;
+      });
+    });
+  }
+  var grantBusy = false;
+  function adminGiveUser() {
+    if (!adminCode || grantBusy) return;
+    var name = $('admUser').value.trim().replace(/^@/, '');
+    var n = parseAmount($('admUserAmt').value);
+    if (!/^[A-Za-z0-9_]{5,32}$/.test(name)) return setStatus('admUserStatus', 'Некорректный юзернейм (5–32 символа: буквы, цифры, _)', false);
+    if (!n) return setStatus('admUserStatus', 'Введи сумму от 1 до 1 000 000 000 000', false);
+    if (!API_URL) return setStatus('admUserStatus', 'Сервер не подключён: укажи API_URL в коде (см. server.js)', false);
+    grantBusy = true;
+    $('admUserBtn').disabled = true;
+    setStatus('admUserStatus', 'Отправляю...', true);
+    api('/grant', { code: adminCode, username: name, amount: n }).then(function () {
+      $('admUserAmt').value = '';
+      haptic('notification', 'success');
+      setStatus('admUserStatus', '@' + name + ' получит +' + fmt(n) + ' 🪙 при следующем входе в приложение', true);
+    }).catch(function (e) {
+      setStatus('admUserStatus', e && e.message ? e.message : 'Не удалось связаться с сервером', false);
+    }).then(function () { grantBusy = false; $('admUserBtn').disabled = false; });
+  }
+
+  // Получение монет, выданных администратором (по Telegram-юзернейму текущего игрока)
+  var claiming = false;
+  function claimGrants() {
+    if (!API_URL || !tg || !tg.initData || claiming) return;
+    claiming = true;
+    api('/claim', { initData: tg.initData }).then(function (res) {
+      var n = res && Math.floor(Number(res.amount));
+      if (n > 0 && isFinite(n)) {
+        state.coins += n;
+        saveGame(); updateUI();
+        haptic('notification', 'success');
+        toast('Администратор выдал тебе +' + fmt(n) + ' 🪙');
+      }
+    }).catch(function () {}).then(function () { claiming = false; });
+  }
+
+  // ---------- Инициализация ----------
+  $('admLoginBtn').onclick = adminLogin;
+  $('admCode').onkeydown = function (e) { if (e.key === 'Enter') adminLogin(); };
+  $('admExitBtn').onclick = adminExit;
+  $('admSelfBtn').onclick = adminGiveSelf;
+  $('admUserBtn').onclick = adminGiveUser;
+  Array.prototype.forEach.call(document.querySelectorAll('#admSelfQuick button'), function (b) {
+    b.onclick = function () { $('admSelfAmt').value = b.getAttribute('data-v'); };
+  });
+
+  $('tapBtn').onclick = tapCoin;
+  $('dailyBtn').onclick = claimDaily;
+  $('claimBtn').onclick = closeCaseModal;
+  $('sellNowBtn').onclick = sellWonNow;
+  $('caseSkipBtn').onclick = skipCase;
+  $('resetBtn').onclick = onReset;
+
+  $('navCases').onclick = function () { switchTab('cases'); };
+  $('navUpgrader').onclick = function () { switchTab('upgrader'); };
+  $('navInventory').onclick = function () { switchTab('inventory'); };
+  $('navProfile').onclick = function () { switchTab('profile'); };
+
+  $('upgradeBtn').onclick = doUpgrade;
+  $('slotStake').onclick = function () {
+    if (upSpinning) return;
+    if (up.stakeId) { up.stakeId = null; onUpChanged(); }
+    upMode = 'mine'; setSegUp(); renderPickGrid();
+  };
+  $('slotTarget').onclick = function () {
+    if (upSpinning) return;
+    if (up.targetId) { up.targetId = null; up.preset = null; onUpChanged(); }
+    upMode = 'targets'; setSegUp(); renderPickGrid();
+  };
+  $('coinsNum').oninput = function () {
+    if (upSpinning) return;
+    setCoinsStake(this.value, true);
+    onUpChanged();
+  };
+  $('coinsRange').oninput = function () {
+    if (upSpinning) return;
+    setCoinsStake(this.value, false);
+    onUpChanged();
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('#presets .preset'), function (b) {
+    b.onclick = function () {
+      if (upSpinning) return;
+      if (!up.stakeId) return toast('Сначала выбери предмет из инвентаря');
+      up.preset = b.getAttribute('data-kind') + ':' + b.getAttribute('data-val');
+      haptic('impact', 'light');
+      onUpChanged();
+    };
+  });
+  $('upSegMine').onclick = function () { upMode = 'mine'; setSegUp(); renderPickGrid(); };
+  $('upSegTargets').onclick = function () { upMode = 'targets'; setSegUp(); renderPickGrid(); };
+  $('upSearch').oninput = renderPickGrid;
+  $('upSort').onchange = renderPickGrid;
+  $('invSegMine').onclick = function () { invMode = 'mine'; renderInventory(); };
+  $('invSegColl').onclick = function () { invMode = 'coll'; renderInventory(); };
+
+  loadGame();
+  renderCases();
+  updateUI();
+  saveGame();
+
+  claimGrants();
+  setInterval(updateUI, 1000);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) saveGame(); else { updateUI(); claimGrants(); } });
+  window.addEventListener('pagehide', saveGame);
+})();
+</script>
+</body>
+</html>
