@@ -1,1 +1,474 @@
-9185798662:AAFXQFHJk1zSTHmJS0xHKpNNHpuJylE2t2I
+Чтобы превратить пустую страницу в полноценную игру Brainrot Caser с открытием кейсов, инвентарем и прокачкой, тебе нужно заменить содержимое файла index.html на новый код игры.
+Ниже я подготовил готовый рабочий код в неоновом стиле с рулеткой кейсов, разными уровнями редкости (Common, Rare, Epic, Brainrot God), системой прокачки (апгрейда) выпавших предметов и автосохранением прогресса прямо в памяти устройства.
+
+Шаг 1. Скопируй код игры
+
+Скопируй весь код ниже целиком (от <!DOCTYPE html> до </html>):
+html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Brainrot Caser</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        :root {
+            --bg: #0d0e15;
+            --card: #181a26;
+            --accent: #8b5cf6;
+            --accent-glow: rgba(139, 92, 246, 0.5);
+            --text: #ffffff;
+            --muted: #9ca3af;
+            --common: #6b7280;
+            --rare: #3b82f6;
+            --epic: #a855f7;
+            --mythic: #ef4444;
+            --god: #eab308;
+        }
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+        /* Верхняя панель */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            background: var(--card);
+            border-bottom: 1px solid #26293a;
+        }
+        .logo {
+            font-weight: 900;
+            font-size: 18px;
+            background: linear-gradient(90deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+        }
+        .balance-box {
+            background: #232636;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            color: #4ade80;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        /* Вкладки */
+        .tabs {
+            display: flex;
+            background: #13151f;
+            padding: 6px;
+            gap: 6px;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .tab.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+        /* Основной контент */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            padding-bottom: 30px;
+        }
+        .section { display: none; }
+        .section.active { display: block; }
+
+        /* Рулетка */
+        .roulette-wrapper {
+            position: relative;
+            width: 100%;
+            height: 120px;
+            background: #13151f;
+            border: 2px solid #2e3248;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+        .roulette-pointer {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 3px;
+            background: #facc15;
+            box-shadow: 0 0 10px #facc15;
+            z-index: 10;
+            transform: translateX(-50%);
+        }
+        .roulette-track {
+            display: flex;
+            height: 100%;
+            align-items: center;
+            will-change: transform;
+        }
+        .r-item {
+            min-width: 100px;
+            height: 100px;
+            margin: 0 5px;
+            background: var(--card);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 4px solid var(--common);
+            flex-shrink: 0;
+        }
+        .r-item .emoji { font-size: 36px; margin-bottom: 4px; }
+        .r-item .name { font-size: 11px; font-weight: 600; text-align: center; padding: 0 4px; }
+
+        /* Карточки кейсов */
+        .cases-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .case-card {
+            background: var(--card);
+            border: 1px solid #2a2e42;
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .case-icon { font-size: 46px; margin: 8px 0; }
+        .case-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+        .case-desc { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+        .btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            color: white;
+            transition: transform 0.1s;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-click {
+            margin-top: 16px;
+            background: #232636;
+            border: 1px solid #383d56;
+            color: #e2e8f0;
+        }
+
+        /* Инвентарь и Прокачка */
+        .inv-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .inv-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-left: 5px solid var(--common);
+        }
+        .inv-left { display: flex; align-items: center; gap: 12px; }
+        .inv-emoji { font-size: 36px; }
+        .inv-info h4 { margin: 0 0 4px 0; font-size: 15px; }
+        .inv-info p { margin: 0; font-size: 12px; color: var(--muted); }
+        .inv-actions { display: flex; flex-direction: column; gap: 6px; min-width: 115px; }
+        .btn-up {
+            padding: 7px 10px;
+            font-size: 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 700;
+            background: #10b981;
+            color: #fff;
+            cursor: pointer;
+        }
+        .btn-sell {
+            padding: 6px 10px;
+            font-size: 11px;
+            border-radius: 8px;
+            border: 1px solid #3f445e;
+            background: transparent;
+            color: #cbd5e1;
+            cursor: pointer;
+        }
+
+        /* Модальное окно дропа */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .modal.show { display: flex; }
+        .modal-box {
+            background: var(--card);
+            border: 2px solid var(--accent);
+            border-radius: 18px;
+            padding: 24px;
+            text-align: center;
+            max-width: 300px;
+            width: 100%;
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+        .modal-emoji { font-size: 64px; margin: 10px 0; }
+        .empty-text { text-align: center; color: var(--muted); margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="logo">🧠 BRAINROT CASER</div>
+        <div class="balance-box">💰 <span id="balance">500</span></div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('cases', this)">📦 Кейсы</div>
+        <div class="tab" onclick="switchTab('inv', this)">🎒 Инвентарь (<span id="inv-count">0</span>)</div>
+    </div>
+
+    <div class="content">
+        <!-- Вкладка Кейсы -->
+        <div id="tab-cases" class="section active">
+            <div class="roulette-wrapper">
+                <div class="roulette-pointer"></div>
+                <div class="roulette-track" id="track"></div>
+            </div>
+
+            <div class="cases-grid">
+                <div class="case-card">
+                    <div>
+                        <div class="case-icon">📦</div>
+                        <div class="case-title">Noob Case</div>
+                        <div class="case-desc">Базовые мемы и скибиди</div>
+                    </div>
+                    <button class="btn" onclick="openCase('noob', 100)">Открыть за 100 💰</button>
+                </div>
+
+                <div class="case-card">
+                    <div>
+                        <div class="case-icon">🔮</div>
+                        <div class="case-title">Sigma Case</div>
+                        <div class="case-desc">Высокий шанс на Mythic</div>
+                    </div>
+                    <button class="btn" onclick="openCase('sigma', 350)">Открыть за 350 💰</button>
+                </div>
+            </div>
+
+            <button class="btn btn-click" onclick="farmCoins()">⚡ Тапнуть за +15 💰 (Фарм)</button>
+        </div>
+
+        <!-- Вкладка Инвентарь и Прокачка -->
+        <div id="tab-inv" class="section">
+            <div class="inv-grid" id="inv-list"></div>
+        </div>
+    </div>
+
+    <!-- Окно выигрыша -->
+    <div class="modal" id="win-modal">
+        <div class="modal-box">
+            <div style="font-size: 13px; color: var(--muted); text-transform: uppercase;">Тебе выпало!</div>
+            <div class="modal-emoji" id="win-emoji">🗿</div>
+            <h3 id="win-name" style="margin: 6px 0;">Sigma Face</h3>
+            <div id="win-rarity" style="font-size: 13px; font-weight: bold; margin-bottom: 16px;">RARE</div>
+            <button class="btn" onclick="closeModal()">Забрать в инвентарь</button>
+Используйте код с осторожностью.
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+// База предметов
+const ITEMS_DB = [
+{ id: 'skibidi', name: 'Skibidi Toilet', emoji: '🚽', rarity: 'common', color: '#6b7280', basePrice: 40 },
+{ id: 'grimace', name: 'Grimace Shake', emoji: '🥤', rarity: 'common', color: '#6b7280', basePrice: 50 },
+{ id: 'mewing', name: 'Mewing🤫🧏‍♂️', emoji: '🧏', rarity: 'rare', color: '#3b82f6', basePrice: 120 },
+{ id: 'sigma', name: 'Giga Sigma', emoji: '🗿', rarity: 'rare', color: '#3b82f6', basePrice: 150 },
+{ id: 'freddy', name: 'Har Har Fazbear', emoji: '🐻', rarity: 'epic', color: '#a855f7', basePrice: 300 },
+{ id: 'smurf', name: 'Smurf Cat', emoji: '🍄', rarity: 'mythic', color: '#ef4444', basePrice: 650 },
+{ id: 'ohio', name: 'Final Boss Ohio', emoji: '👹', rarity: 'god', color: '#eab308', basePrice: 1500 }
+];
+// Загрузка сохранения
+let state = JSON.parse(localStorage.getItem('brainrot_save')) || {
+balance: 500,
+inventory: []
+};
+let isSpinning = false;
+function saveState() {
+localStorage.setItem('brainrot_save', JSON.stringify(state));
+document.getElementById('balance').innerText = state.balance;
+document.getElementById('inv-count').innerText = state.inventory.length;
+}
+function switchTab(tabName, el) {
+if (isSpinning) return;
+document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+el.classList.add('active');
+document.getElementById('tab-' + tabName).classList.add('active');
+if (tabName === 'inv') renderInventory();
+}
+function farmCoins() {
+state.balance += 15;
+if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+saveState();
+}
+function getRandomItem(caseType) {
+const r = Math.random() * 100;
+if (caseType === 'noob') {
+if (r < 50) return ITEMS_DB[0];
+if (r < 80) return ITEMS_DB[1];
+if (r < 93) return ITEMS_DB[2];
+if (r < 98) return ITEMS_DB[4];
+return ITEMS_DB[5];
+} else {
+if (r < 35) return ITEMS_DB[2];
+if (r < 65) return ITEMS_DB[3];
+if (r < 85) return ITEMS_DB[4];
+if (r < 96) return ITEMS_DB[5];
+return ITEMS_DB[6];
+}
+}
+function openCase(type, cost) {
+if (isSpinning) return;
+if (state.balance < cost) {
+tg.showAlert('Не хватает монет! Потапай кнопку фарма или продай предметы.');
+return;
+}
+state.balance -= cost;
+saveState();
+isSpinning = true;
+const track = document.getElementById('track');
+track.style.transition = 'none';
+track.style.transform = 'translateX(0px)';
+track.innerHTML = '';
+const winIndex = 28;
+const winItem = getRandomItem(type);
+for (let i = 0; i < 35; i++) {
+const item = (i === winIndex) ? winItem : ITEMS_DB[Math.floor(Math.random() * ITEMS_DB.length)];
+const div = document.createElement('div');
+div.className = 'r-item';
+div.style.borderBottomColor = item.color;
+div.innerHTML = <div class="emoji">${item.emoji}</div><div class="name">${item.name}</div>;
+track.appendChild(div);
+}
+// Запуск анимации рулетки
+setTimeout(() => {
+const itemWidth = 110; // 100px + 10px margin
+const containerCenter = track.parentElement.offsetWidth / 2;
+const randomOffset = Math.floor(Math.random() * 40) - 20;
+const targetX = -(winIndex * itemWidth + 55 - containerCenter + randomOffset);
+track.style.transition = 'transform 3.5s cubic-bezier(0.12, 0.85, 0.25, 1)';
+track.style.transform = translateX(${targetX}px);
+}, 50);
+// Завершение прокрутки
+setTimeout(() => {
+isSpinning = false;
+if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+state.inventory.push({
+uid: Date.now() + Math.random(),
+id: winItem.id,
+level: 1
+});
+saveState();
+document.getElementById('win-emoji').innerText = winItem.emoji;
+document.getElementById('win-name').innerText = winItem.name;
+const rEl = document.getElementById('win-rarity');
+rEl.innerText = winItem.rarity.toUpperCase();
+rEl.style.color = winItem.color;
+document.getElementById('win-modal').classList.add('show');
+}, 3700);
+}
+function closeModal() {
+document.getElementById('win-modal').classList.remove('show');
+}
+function renderInventory() {
+const list = document.getElementById('inv-list');
+list.innerHTML = '';
+if (state.inventory.length === 0) {
+list.innerHTML = 'Инвентарь пуст.
+Открой свой первый кейс!';
+return;
+}
+state.inventory.forEach((invItem, index) => {
+const base = ITEMS_DB.find(i => i.id === invItem.id);
+const currentPrice = Math.floor(base.basePrice * Math.pow(1.6, invItem.level - 1));
+const upgradeCost = Math.floor(currentPrice * 0.8);
+const card = document.createElement('div');
+card.className = 'inv-card';
+card.style.borderLeftColor = base.color;
+card.innerHTML = `
+
+${base.emoji}
+
+${base.name} Lvl.${invItem.level}
+Редкость: \({base.rarity.toUpperCase()} • Цена: \){currentPrice} 💰
+⬆️ Улучшить (${upgradeCost})
+Продать за ${currentPrice}
+
+`;
+list.appendChild(card);
+});
+}
+function upgradeItem(index, cost) {
+if (state.balance < cost) {
+tg.showAlert('Недостаточно монет для прокачки!');
+return;
+}
+state.balance -= cost;
+state.inventory[index].level += 1;
+if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+saveState();
+renderInventory();
+}
+function sellItem(index, price) {
+state.balance += price;
+state.inventory.splice(index, 1);
+if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+saveState();
+renderInventory();
+}
+// Инициализация стартовой ленты
+saveState();
+const initTrack = document.getElementById('track');
+ITEMS_DB.concat(ITEMS_DB).forEach(item => {
+const div = document.createElement('div');
+div.className = 'r-item';
+div.style.borderBottomColor = item.color;
+div.innerHTML = <div class="emoji">${item.emoji}</div><div class="name">${item.name}</div>;
+initTrack.appendChild(div);
+});
+
+
+
