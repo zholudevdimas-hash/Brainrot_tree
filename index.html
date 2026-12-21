@@ -2220,3 +2220,171 @@ details.how summary{cursor:pointer;font-weight:800;color:var(--text)}
 </script>
 </body>
 </html>
+import asyncio
+import logging
+import sqlite3
+from aiogram import Bot, Dispatcher, types
+from aiogram.filters import Command
+
+# Вставьте сюда токен от @BotFather
+BOT_TOKEN = "ВАШ_ТОКЕН_БОТА"
+DB_NAME = "game_bot.db"
+
+logging.basicConfig(level=logging.INFO)
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher()
+
+
+# --- РАБОТА С БАЗОЙ ДАННЫХ ---
+def init_db():
+    with sqlite3.connect(DB_NAME) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                user_id INTEGER PRIMARY KEY,
+                username TEXT,
+                balance INTEGER DEFAULT 1000
+            )
+        """)
+
+
+def register_or_update_user(user_id: int, username: str | None):
+    clean_username = username.lower() if username else None
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT user_id FROM users WHERE user_id = ?", (user_id,))
+        if cursor.fetchone() is None:
+            cursor.execute(
+                "INSERT INTO users (user_id, username, balance) VALUES (?, ?, 1000)",
+                (user_id, clean_username)
+            )
+        else:
+            cursor.execute(
+                "UPDATE users SET username = ? WHERE user_id = ?",
+                (clean_username, user_id)
+            )
+
+
+def get_balance(user_id: int) -> int:
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT balance FROM users WHERE user_id = ?", (user_id,))
+        row = cursor.fetchone()
+        return row[0] if row else 0
+
+
+def get_user_id_by_username(username: str) -> int | None:
+    clean_username = username.lstrip("@").lower()
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT user_id FROM users WHERE username = ?", (clean_username,))
+        row = cursor.fetchone()
+        return row[0] if row else None
+
+
+def transfer_coins(sender_id: int, receiver_id: int, amount: int) -> tuple[bool, str]:
+    if amount <= 0:
+        return False, "❌ Сумма перевода должна быть больше 0."
+    if sender_id == receiver_id:
+        return False, "❌ Нельзя переводить монеты самому себе."
+
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    try:
+        cursor.execute("BEGIN TRANSACTION")
+
+        cursor.execute("SELECT balance FROM users WHERE user_id = ?", (sender_id,))
+        sender = cursor.fetchone()
+        if not sender or sender[0] < amount:
+            conn.rollback()
+            return False, "❌ Недостаточно монет на балансе."
+
+        cursor.execute("SELECT balance FROM users WHERE user_id = ?", (receiver_id,))
+        receiver = cursor.fetchone()
+        if not receiver:
+            conn.rollback()
+            return False, "❌ Получатель еще не запускал этого бота."
+
+        cursor.execute("UPDATE users SET balance = balance - ? WHERE user_id = ?", (amount, sender_id))
+        cursor.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?", (amount, receiver_id))
+
+        conn.commit()
+        return True, f"✅ Успешно переведено {amount} монет!"
+    except Exception:
+        conn.rollback()
+        return False, "⚠️ Произошла ошибка при переводе. Попробуйте позже."
+    finally:
+        conn.close()
+
+
+# --- КОМАНДЫ БОТА ---
+@dp.message(Command("start"))
+async def cmd_start(message: types.Message):
+    register_or_update_user(message.from_user.id, message.from_user.username)
+    bal = get_balance(message.from_user.id)
+    await message.answer(
+        f"👋 Привет! Твой баланс: <b>{bal}</b> монет.\n\n"
+        f"Как перевести монеты другу:\n"
+        f"1. В личке или группе: <code>/pay @username 100</code>\n"
+        f"2. Ответом на сообщение в группе: <code>/pay 100</code>\n"
+        f"3. Проверить баланс: <code>/balance</code>",
+        parse_mode="HTML"
+    )
+
+
+@dp.message(Command("balance"))
+async def cmd_balance(message: types.Message):
+    register_or_update_user(message.from_user.id, message.from_user.username)
+    bal = get_balance(message.from_user.id)
+    await message.answer(f"💰 Твой баланс: <b>{bal}</b> монет.", parse_mode="HTML")
+
+
+@dp.message(Command("pay"))
+async def cmd_pay(message: types.Message):
+    register_or_update_user(message.from_user.id, message.from_user.username)
+    args = message.text.split()
+    sender_id = message.from_user.id
+    receiver_id = None
+    amount = None
+
+    # Вариант 1: Ответ на сообщение (/pay 100)
+    if message.reply_to_message and len(args) == 2 and args[1].isdigit():
+        receiver_id = message.reply_to_message.from_user.id
+        amount = int(args[1])
+
+    # Вариант 2: По юзернейму (/pay @username 100)
+    elif len(args) == 3 and args[1].startswith("@") and args[2].isdigit():
+        receiver_id = get_user_id_by_username(args[1])
+        amount = int(args[2])
+        if not receiver_id:
+            await message.answer("❌ Игрок с таким @username не найден в базе. Пусть он сначала нажмет /start в боте.")
+            return
+
+    else:
+        await message.answer(
+            "ℹ️ Неверный формат команды.\n"
+            "Используйте: <code>/pay @username 100</code> или ответьте на сообщение игрока командой <code>/pay 100</code>",
+            parse_mode="HTML"
+        )
+        return
+
+    success, response_text = transfer_coins(sender_id, receiver_id, amount)
+    await message.answer(response_text)
+
+    # Уведомляем получателя в личку, если перевод прошел успешно
+    if success:
+        try:
+            sender_name = f"@{message.from_user.username}" if message.from_user.username else message.from_user.first_name
+            await bot.send_message(receiver_id, f"💸 Игрок {sender_name} перевел вам <b>{amount}</b> монет!", parse_mode="HTML")
+        except Exception:
+            pass  # Игнорируем ошибку, если у получателя закрыта личка или бот заблокирован
+
+
+# --- ЗАПУСК ---
+async def main():
+    init_db()
+    await bot.delete_webhook(drop_pending_updates=True)
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
